@@ -4,7 +4,7 @@ from typing import Any, List, Optional
 
 import streamlit as st
 import torch
-from langchain_community.document_loaders import Docx2txtLoader, PyPDFLoader, TextLoader
+from langchain_community.document_loaders import CSVLoader, Docx2txtLoader, PyPDFLoader, TextLoader
 from langchain_community.vectorstores import FAISS
 from langchain_core.callbacks.manager import CallbackManagerForLLMRun
 from langchain_core.language_models.llms import LLM
@@ -162,7 +162,7 @@ def load_qwen_model():
 
 
 # ==============================================================================
-# FUNGSI PEMROSESAN DOKUMEN (PDF, WORD, TXT)
+# FUNGSI PEMROSESAN DOKUMEN (PDF, DOCX, CSV, TXT)
 # ==============================================================================
 def process_uploaded_files(uploaded_files):
     """
@@ -181,8 +181,10 @@ def process_uploaded_files(uploaded_files):
                 loader = PyPDFLoader(tmp_file_path)
             elif file_extension == ".docx":
                 loader = Docx2txtLoader(tmp_file_path)
+            elif file_extension == ".csv":
+                loader = CSVLoader(tmp_file_path, encoding="utf-8-sig")
             elif file_extension == ".txt":
-                loader = TextLoader(tmp_file_path, encoding="utf-8")
+                loader = TextLoader(tmp_file_path, encoding="utf-8", autodetect_encoding=True)
             else:
                 st.warning(f"Format file {uploaded_file.name} tidak didukung.")
                 continue
@@ -244,8 +246,8 @@ def render_sources(sources):
 with st.sidebar:
     st.header("1. Unggah Data Training")
     uploaded_files = st.file_uploader(
-        "Pilih file referensi (PDF, DOCX, TXT)",
-        type=["pdf", "docx", "txt"],
+        "Pilih file referensi (PDF, DOCX, CSV, TXT)",
+        type=["pdf", "docx", "csv", "txt"],
         accept_multiple_files=True,
     )
 
@@ -296,7 +298,7 @@ st.header("2. Ajukan Pertanyaan ke Dokumen")
 
 if st.session_state.vector_store is None:
     st.info(
-        "👈 Silakan unggah dokumen (PDF/Word/TXT) dan klik **'Proses & Latih Pengetahuan AI'** pada panel di sebelah kiri untuk memulai."
+        "👈 Silakan unggah dokumen (PDF/DOCX/CSV/TXT) dan klik **'Proses & Latih Pengetahuan AI'** pada panel di sebelah kiri untuk memulai."
     )
 else:
     for chat in st.session_state.chat_history:
