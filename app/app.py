@@ -1,5 +1,8 @@
+import hashlib
+import json
 import os
-import tempfile
+import shutil
+from datetime import datetime
 from typing import Any, List, Optional
 
 import streamlit as st
@@ -162,47 +165,133 @@ def load_qwen_model():
 
 
 # ==============================================================================
-# FUNGSI PEMROSESAN DOKUMEN (PDF, DOCX, CSV, TXT)
+# FUNGSI PEMROSESAN DOKUMEN & KNOWLEDGE BASE PERSISTEN (PDF, DOCX, CSV, TXT)
 # ==============================================================================
-def process_uploaded_files(uploaded_files):
-    """
-    Membaca berbagai format file, mengekstrak teks, dan memecahnya menjadi chunks.
-    """
-    all_documents = []
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA_DIR = os.path.join(BASE_DIR, "data")
+INDEX_DIR = os.path.join(DATA_DIR, ".knowledge_base")
+MANIFEST_PATH = os.path.join(INDEX_DIR, "learned_manifest.json")
+SUPPORTED_EXTS = {".pdf", ".docx", ".csv", ".txt"}
 
-    for uploaded_file in uploaded_files:
-        file_extension = os.path.splitext(uploaded_file.name)[1].lower()
-        with tempfile.NamedTemporaryFile(delete=False, suffix=file_extension) as tmp_file:
-            tmp_file.write(uploaded_file.getvalue())
-            tmp_file_path = tmp_file.name
 
+def compute_bytes_hash(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def compute_file_hash(file_path: str) -> str:
+    h = hashlib.sha256()
+    with open(file_path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load_manifest() -> dict:
+    if os.path.exists(MANIFEST_PATH):
         try:
-            if file_extension == ".pdf":
-                loader = PyPDFLoader(tmp_file_path)
-            elif file_extension == ".docx":
-                loader = Docx2txtLoader(tmp_file_path)
-            elif file_extension == ".csv":
-                loader = CSVLoader(tmp_file_path, encoding="utf-8-sig")
-            elif file_extension == ".txt":
-                loader = TextLoader(tmp_file_path, encoding="utf-8", autodetect_encoding=True)
-            else:
-                st.warning(f"Format file {uploaded_file.name} tidak didukung.")
-                continue
+            with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except (json.JSONDecodeError, OSError):
+            return {}
+    return {}
 
-            docs = loader.load()
-            for doc in docs:
-                doc.metadata["source"] = uploaded_file.name
-            all_documents.extend(docs)
-        finally:
-            if os.path.exists(tmp_file_path):
-                os.remove(tmp_file_path)
+
+def save_manifest(manifest: dict):
+    os.makedirs(INDEX_DIR, exist_ok=True)
+    with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2, ensure_ascii=False)
+
+
+def list_data_files() -> List[str]:
+    os.makedirs(DATA_DIR, exist_ok=True)
+    files = []
+    for name in sorted(os.listdir(DATA_DIR)):
+        full_path = os.path.join(DATA_DIR, name)
+        ext = os.path.splitext(name)[1].lower()
+        if os.path.isfile(full_path) and ext in SUPPORTED_EXTS:
+            files.append(name)
+    return files
+
+
+def is_file_learned(filename: str, manifest: dict) -> bool:
+    info = manifest.get(filename)
+    if not info:
+        return False
+    full_path = os.path.join(DATA_DIR, filename)
+    if not os.path.exists(full_path):
+        return False
+    return info.get("hash") == compute_file_hash(full_path)
+
+
+def extract_chunks_from_path(file_path: str, source_name: str):
+    ext = os.path.splitext(source_name)[1].lower()
+    if ext == ".pdf":
+        loader = PyPDFLoader(file_path)
+    elif ext == ".docx":
+        loader = Docx2txtLoader(file_path)
+    elif ext == ".csv":
+        loader = CSVLoader(file_path, encoding="utf-8-sig")
+    elif ext == ".txt":
+        loader = TextLoader(file_path, encoding="utf-8", autodetect_encoding=True)
+    else:
+        return []
+
+    docs = loader.load()
+    for doc in docs:
+        doc.metadata["source"] = source_name
 
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=900,
         chunk_overlap=150,
         separators=["\n\n", "\n", ".", " ", ""],
     )
-    return text_splitter.split_documents(all_documents)
+    return text_splitter.split_documents(docs)
+
+
+def load_persisted_vector_store():
+    faiss_file = os.path.join(INDEX_DIR, "index.faiss")
+    if os.path.exists(faiss_file):
+        embeddings = load_embedding_model()
+        return FAISS.load_local(INDEX_DIR, embeddings, allow_dangerous_deserialization=True)
+    return None
+
+
+def learn_specific_files(filenames: List[str], manifest: dict):
+    """Mengekstrak, meng-embed, dan menggabungkan file baru ke FAISS knowledge base secara inkremental."""
+    embeddings = load_embedding_model()
+    learned_count = 0
+    total_chunks = 0
+    empty_files = []
+
+    for fname in filenames:
+        full_path = os.path.join(DATA_DIR, fname)
+        if not os.path.exists(full_path):
+            continue
+        chunks = extract_chunks_from_path(full_path, fname)
+        if not chunks:
+            empty_files.append(fname)
+            continue
+
+        if st.session_state.vector_store is None:
+            st.session_state.vector_store = FAISS.from_documents(chunks, embeddings)
+        else:
+            st.session_state.vector_store.add_documents(chunks)
+
+        manifest[fname] = {
+            "hash": compute_file_hash(full_path),
+            "size_kb": round(os.path.getsize(full_path) / 1024.0, 1),
+            "chunks": len(chunks),
+            "learned_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        }
+        learned_count += 1
+        total_chunks += len(chunks)
+
+    if learned_count > 0 and st.session_state.vector_store is not None:
+        os.makedirs(INDEX_DIR, exist_ok=True)
+        st.session_state.vector_store.save_local(INDEX_DIR)
+        save_manifest(manifest)
+
+    return learned_count, total_chunks, empty_files
 
 
 def normalize_query(query: str) -> str:
@@ -243,15 +332,84 @@ def render_sources(sources):
 # ==============================================================================
 # ANTARMUKA PENGGUNA (SIDEBAR & MAIN AREA)
 # ==============================================================================
+# Inisialisasi Session State untuk Vector Store, Manifest, dan Riwayat Chat
+if "manifest" not in st.session_state:
+    st.session_state.manifest = load_manifest()
+if "vector_store" not in st.session_state:
+    st.session_state.vector_store = load_persisted_vector_store()
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
+
 with st.sidebar:
-    st.header("1. Unggah Data Training")
+    st.header("1. Unggah Data Referensi")
     uploaded_files = st.file_uploader(
         "Pilih file referensi (PDF, DOCX, CSV, TXT)",
         type=["pdf", "docx", "csv", "txt"],
         accept_multiple_files=True,
+        help="Setiap file yang diunggah otomatis disimpan ke folder data/ dan langsung di-learn ke Knowledge Base.",
     )
 
-    process_btn = st.button("Proses & Latih Pengetahuan AI", type="primary")
+    # Auto-save & auto-learn setiap ada file baru atau file yang berubah isinya
+    if uploaded_files:
+        files_to_learn = []
+        os.makedirs(DATA_DIR, exist_ok=True)
+        for uf in uploaded_files:
+            safe_name = os.path.basename(uf.name)
+            raw_bytes = uf.getvalue()
+            new_hash = compute_bytes_hash(raw_bytes)
+            target_path = os.path.join(DATA_DIR, safe_name)
+
+            disk_matches = os.path.exists(target_path) and compute_file_hash(target_path) == new_hash
+            if not disk_matches:
+                with open(target_path, "wb") as f:
+                    f.write(raw_bytes)
+
+            if not is_file_learned(safe_name, st.session_state.manifest) or st.session_state.vector_store is None:
+                files_to_learn.append(safe_name)
+
+        if files_to_learn:
+            with st.spinner(f"Menyimpan & mempelajari {len(files_to_learn)} file baru ke Knowledge Base..."):
+                n_ok, n_chunks, empties = learn_specific_files(files_to_learn, st.session_state.manifest)
+            if n_ok > 0:
+                st.success(f"Berhasil learn {n_ok} file ({n_chunks} chunks)!")
+            for ef in empties:
+                st.warning(f"Tidak ada teks yang berhasil diekstrak dari {ef}.")
+
+    st.divider()
+    st.subheader("2. Daftar File di Folder data/")
+    data_files = list_data_files()
+    unlearned_files = [fn for fn in data_files if not is_file_learned(fn, st.session_state.manifest)]
+
+    if not data_files:
+        st.caption("Belum ada file di folder `data/`.")
+    else:
+        for fn in data_files:
+            if is_file_learned(fn, st.session_state.manifest):
+                chunks_n = st.session_state.manifest[fn].get("chunks", 0)
+                st.markdown(f"✅ **`{fn}`**  \n<small>Sudah di-learn ({chunks_n} chunks)</small>", unsafe_allow_html=True)
+            else:
+                st.markdown(f"⏳ **`{fn}`**  \n<small>Belum di-learn</small>", unsafe_allow_html=True)
+
+        if unlearned_files or (data_files and st.session_state.vector_store is None):
+            target_batch = unlearned_files if unlearned_files else data_files
+            if st.button("Learn File yang Belum Diproses", type="primary", use_container_width=True):
+                with st.spinner(f"Mempelajari {len(target_batch)} file dari folder data/..."):
+                    n_ok, n_chunks, empties = learn_specific_files(target_batch, st.session_state.manifest)
+                if n_ok > 0:
+                    st.success(f"Berhasil learn {n_ok} file ({n_chunks} chunks)!")
+                    st.rerun()
+                for ef in empties:
+                    st.warning(f"Tidak ada teks yang berhasil diekstrak dari {ef}.")
+
+        if st.button("Reset & Learn Ulang Semua", use_container_width=True):
+            if os.path.exists(INDEX_DIR):
+                shutil.rmtree(INDEX_DIR, ignore_errors=True)
+            st.session_state.vector_store = None
+            st.session_state.manifest = {}
+            with st.spinner(f"Membangun ulang Knowledge Base dari {len(data_files)} file..."):
+                n_ok, n_chunks, _ = learn_specific_files(data_files, st.session_state.manifest)
+            st.success(f"Knowledge Base dibangun ulang: {n_ok} file ({n_chunks} chunks)!")
+            st.rerun()
 
     st.divider()
     st.markdown("### Parameter Teknis")
@@ -271,34 +429,12 @@ with st.sidebar:
         help="Semakin kecil jarak L2 berarti semakin relevan. Potongan teks dengan jarak di atas batas ini akan ditolak.",
     )
 
-# Inisialisasi Session State untuk menyimpan Vector Store dan Riwayat Chat
-if "vector_store" not in st.session_state:
-    st.session_state.vector_store = None
-if "chat_history" not in st.session_state:
-    st.session_state.chat_history = []
-
-# Proses saat tombol ditekan
-if process_btn:
-    if not uploaded_files:
-        st.sidebar.error("Silakan unggah minimal satu dokumen terlebih dahulu.")
-    else:
-        with st.spinner("Membaca dokumen, membuat chunks, dan menghitung vektor embedding..."):
-            chunks = process_uploaded_files(uploaded_files)
-            if not chunks:
-                st.sidebar.warning("Tidak ada teks yang berhasil diekstrak dari dokumen.")
-            else:
-                embeddings = load_embedding_model()
-                st.session_state.vector_store = FAISS.from_documents(chunks, embeddings)
-                st.sidebar.success(
-                    f"Berhasil memproses {len(chunks)} potongan teks dari {len(uploaded_files)} dokumen!"
-                )
-
 # Area Utama: Tanya Jawab
 st.header("2. Ajukan Pertanyaan ke Dokumen")
 
 if st.session_state.vector_store is None:
     st.info(
-        "👈 Silakan unggah dokumen (PDF/DOCX/CSV/TXT) dan klik **'Proses & Latih Pengetahuan AI'** pada panel di sebelah kiri untuk memulai."
+        "👈 Silakan unggah dokumen (PDF/DOCX/CSV/TXT) untuk otomatis di-learn, atau klik **'Learn File yang Belum Diproses'** jika file sudah tersedia di folder `data/`."
     )
 else:
     for chat in st.session_state.chat_history:

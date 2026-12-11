@@ -6,3 +6,4 @@ __pycache__/
 .streamlit/
 .env
 *.log
+data/.knowledge_base/

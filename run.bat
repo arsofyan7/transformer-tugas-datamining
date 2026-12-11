@@ -3,5 +3,5 @@ cd /d "%~dp0"
 echo ========================================================
 echo  Menjalankan AI Document Q&A (Transformer RAG)
 echo ========================================================
-.\venv\Scripts\streamlit.exe run app.py
+.\venv\Scripts\streamlit.exe run app\app.py
 pause

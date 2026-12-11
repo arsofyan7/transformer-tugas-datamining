@@ -8,8 +8,9 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from transformers import AutoModelForCausalLM, AutoModelForSeq2SeqLM, AutoTokenizer
 
-PDF_PATH = r"C:\Users\admin\.gemini\antigravity\brain\485134d8-015f-46aa-bea2-04662dc654dc\.user_uploaded\media_1796529618829_352f0a13.pdf"
-OUTPUT_TXT = r"D:\Kuliah\1_Data Mining\Transformer\transformer\hasil_testing_30_pertanyaan.txt"
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+PDF_PATH = os.path.join(BASE_DIR, "data", "NIST.SP.800-82r3.pdf")
+OUTPUT_TXT = os.path.join(os.path.dirname(__file__), "hasil_testing_30_pertanyaan.txt")
 
 TOP_K = 3
 DISTANCE_THRESHOLD = 28.0
