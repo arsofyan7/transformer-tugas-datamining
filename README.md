@@ -1,6 +1,6 @@
 # 🤖 Sistem Tanya Jawab Dokumen Berbasis Transformer (RAG)
 
-Aplikasi web **Retrieval-Augmented Generation (RAG)** berbasis **Streamlit** untuk membaca dokumen (`PDF`, `DOCX`, `TXT`) dan menjawab pertanyaan pengguna berdasarkan isi dokumen, lengkap dengan **perbandingan dua jendela jawaban (*side-by-side*)** antara:
+Aplikasi web **Retrieval-Augmented Generation (RAG)** berbasis **Streamlit** untuk membaca banyak dokumen sekaligus (`PDF`, `DOCX`, `CSV`, `TXT`) dengan **pembelajaran inkremental otomatis (*auto-learn*)**, daftar status file di sidebar, serta **perbandingan dua jendela jawaban (*side-by-side*)** antara:
 - 🔹 **`google/flan-t5-base`** (Encoder-Decoder / Seq2Seq, ~250M parameter)
 - 🔸 **`Qwen/Qwen2.5-1.5B-Instruct`** (Decoder-only CausalLM Instruct, ~1.5B parameter)
 
@@ -8,28 +8,36 @@ Aplikasi web **Retrieval-Augmented Generation (RAG)** berbasis **Streamlit** unt
 
 ## 📁 Struktur Proyek
 
-| File | Fungsi |
-| :--- | :--- |
-| `app.py` | Aplikasi utama Streamlit (upload dokumen, FAISS indexing, L2 threshold filter, dan tampilan 2 jendela jawaban) |
-| `requirements.txt` | Daftar dependensi Python (`streamlit`, `langchain`, `transformers`, `torch`, `faiss-cpu`, dll.) |
-| `run.bat` | Skrip cepat Windows untuk menjalankan `app.py` menggunakan `venv` lokal |
-| `test_30_questions.py` | Skrip evaluasi otomatis untuk menguji 20 pertanyaan terkait dokumen + 10 pertanyaan di luar dokumen |
-| `hasil_testing_30_pertanyaan.txt` | Log hasil pengujian lengkap pada dokumen `NIST.SP.800-82r3.pdf` (316 halaman, 1087 chunks) |
+```text
+transformer/
+├── app/
+│   ├── app.py                      # Aplikasi utama Streamlit (multi-file auto-learn, FAISS persisten, 2 jendela LLM)
+│   └── Aplikasi AI yang bisa membaca buku dan menjawab pertanyaan.py
+├── data/                           # Penyimpanan seluruh dokumen unggahan user (.pdf, .docx, .csv, .txt)
+│   └── .knowledge_base/            # Indeks FAISS & learned_manifest.json persisten (di-ignore Git)
+├── testing/
+│   ├── test_30_questions.py        # Skrip evaluasi otomatis (20 pertanyaan dalam dokumen + 10 di luar dokumen)
+│   └── hasil_testing_30_pertanyaan.txt
+├── requirements.txt                # Daftar dependensi Python
+├── run.bat                         # Skrip cepat Windows untuk menjalankan app\app.py
+└── README.md
+```
 
 ---
 
 ## 🔄 Alur Aplikasi Berjalan
 
 ### 1. Versi Singkat
-1. **Ingest & Indexing:** Dokumen diunggah → teks diekstrak dan dipecah menjadi potongan (*chunks*) → diubah menjadi vektor oleh **MiniLM** → disimpan di **FAISS Vector Store**.
-2. **Retrieval & Filtering:** Pertanyaan dibersihkan → dicari `Top-K` potongan paling mirip → disaring dengan batas jarak **L2 Threshold**. Jika semua jarak melebihi batas, pertanyaan langsung ditolak.
-3. **Dual Generation:** Potongan konteks yang lolos digabung ke dalam prompt → dikirim ke **`flan-t5-base`** dan **`Qwen2.5-1.5B-Instruct`**.
-4. **Display:** Jawaban kedua model ditampilkan berdampingan dalam dua jendela beserta kutipan sumber dan skor jarak L2-nya.
+1. **Auto-Save & Auto-Learn Inkremental:** File diunggah (`PDF/DOCX/CSV/TXT`) → otomatis disimpan ke `data/` → diekstrak & dipecah (*chunks*) → di-embed oleh **MiniLM** → digabungkan ke **FAISS Knowledge Base** (`add_documents`) dan dicatat di `learned_manifest.json`.
+2. **Monitoring Status Sidebar:** Navbar sebelah kiri menampilkan seluruh file di `data/` beserta status `✅ Sudah di-learn` atau `⏳ Belum di-learn`.
+3. **Retrieval & Filtering:** Pertanyaan dibersihkan → dicari `Top-K` potongan paling mirip dari seluruh gabungan dokumen → disaring dengan batas jarak **L2 Threshold**. Jika semua jarak melebihi batas, pertanyaan langsung ditolak.
+4. **Dual Generation & Display:** Konteks yang lolos dikirim ke **`flan-t5-base`** dan **`Qwen2.5-1.5B-Instruct`**, lalu ditampilkan berdampingan dalam dua jendela beserta kutipan sumber dan skor jarak L2-nya.
 
 ```text
-[Dokumen PDF/DOCX/TXT] ──▶ [Chunking] ──▶ [MiniLM Embedding] ──▶ [FAISS Index]
-                                                                       │
-[Pertanyaan User] ──▶ [Normalisasi] ──▶ [FAISS Search (Top-K + L2)] ◀──┘
+[Upload PDF/DOCX/CSV/TXT] ──▶ [Simpan ke data/] ──▶ [Cek SHA-256 Manifest]
+                                                             │ (File baru / berubah)
+                                                             ▼
+[Pertanyaan User] ──▶ [Normalisasi] ──▶ [FAISS Search] ◀── [MiniLM + FAISS add_documents]
                                                │
                  ┌─────────────────────────────┴─────────────────────────────┐
                  ▼ (Semua L2 > Threshold)                                    ▼ (Ada L2 <= Threshold)
@@ -45,26 +53,26 @@ Aplikasi web **Retrieval-Augmented Generation (RAG)** berbasis **Streamlit** unt
 
 ### 2. Versi Lengkap (Langkah demi Langkah)
 
-1. **Unggah & Ekstraksi Dokumen (`process_uploaded_files`)**
-   - Pengguna mengunggah file `.pdf`, `.docx`, atau `.txt` melalui sidebar Streamlit.
-   - File dibaca menggunakan `PyPDFLoader`, `Docx2txtLoader`, atau `TextLoader`.
-   - Teks dipecah menggunakan `RecursiveCharacterTextSplitter` dengan `chunk_size=900` karakter dan `chunk_overlap=150` karakter (pemisah `["\n\n", "\n", ".", " ", ""]`) agar konteks antar-paragraf tetap terjaga.
-2. **Embedding & Vector Store (`load_embedding_model`)**
-   - Setiap chunk dikonversi menjadi vektor numerik menggunakan `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (mendukung Bahasa Inggris dan Indonesia).
-   - Vektor disimpan ke memori menggunakan `FAISS.from_documents(...)`.
-3. **Normalisasi Pertanyaan (`normalize_query`)**
+1. **Unggah, Simpan ke `data/`, & Auto-Learn (`learn_specific_files`)**
+   - Pengguna mengunggah satu atau banyak file `.pdf`, `.docx`, `.csv`, atau `.txt` melalui sidebar Streamlit.
+   - Setiap file langsung disimpan ke folder `data/` dan dicek hash SHA-256-nya terhadap `data/.knowledge_base/learned_manifest.json`.
+   - Jika file belum pernah di-*learn* atau isinya berubah, sistem langsung mengekstrak teks (`PyPDFLoader`, `Docx2txtLoader`, `CSVLoader`, atau `TextLoader`) dan memecahnya dengan `RecursiveCharacterTextSplitter` (`chunk_size=900`, `chunk_overlap=150`).
+2. **Knowledge Base Gabungan Persisten (`FAISS`)**
+   - Setiap chunk dikonversi menjadi vektor oleh `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (mendukung Bahasa Indonesia dan Inggris).
+   - File baru digabungkan ke indeks FAISS yang sudah ada via `vector_store.add_documents(chunks)` dan disimpan ke `data/.knowledge_base/`, sehingga pengetahuan dari banyak file terakumulasi dalam satu basis pengetahuan.
+3. **Daftar File & Status di Sidebar**
+   - Panel kiri menampilkan seluruh file di `data/` dengan indikator **`✅ Sudah di-learn (X chunks)`** atau **`⏳ Belum di-learn`**, lengkap dengan tombol **"Learn File yang Belum Diproses"** dan **"Reset & Learn Ulang Semua"**.
+4. **Normalisasi Pertanyaan (`normalize_query`)**
    - Pertanyaan pengguna dibersihkan dari tanda kutip pembungkus (`"`, `'`, `“`, `”`) dan spasi berlebih agar hasil pencarian vektor konsisten.
-4. **Pencarian Semantik & Filter L2 (`similarity_search_with_score`)**
-   - FAISS mengambil `k = top_k` potongan teks paling dekat (default `3`).
-   - Setiap potongan disaring dengan syarat `score <= distance_threshold` (default `28.0`).
-   - Jika tidak ada potongan yang lolos, sistem langsung membalas bahwa pertanyaan tidak ditemukan/tidak relevan dengan dokumen tanpa memanggil LLM.
-5. **Generasi Jawaban Dua Model (`FlanT5LLM` & `QwenInstructLLM`)**
+5. **Pencarian Semantik & Filter L2 (`similarity_search_with_score`)**
+   - FAISS mengambil `k = top_k` potongan teks paling dekat (default `3`) dari gabungan seluruh dokumen yang sudah di-*learn*.
+   - Setiap potongan disaring dengan syarat `score <= distance_threshold` (default `28.0`). Jika tidak ada potongan yang lolos, sistem langsung menolak tanpa memanggil LLM.
+6. **Generasi Jawaban Dua Model (`FlanT5LLM` & `QwenInstructLLM`)**
    - Potongan teks yang lolos digabung menjadi `{context}` dan dimasukkan ke `PromptTemplate` yang meminta jawaban dalam 2–3 kalimat lengkap hanya berdasarkan konteks.
-   - **`FlanT5LLM`** menjalankan `google/flan-t5-base` dengan `max_length=1024`, `max_new_tokens=256`, `min_new_tokens=15`, `num_beams=4`, `repetition_penalty=1.3`, dan `no_repeat_ngram_size=3`.
-   - **`QwenInstructLLM`** membungkus prompt ke format chat (`apply_chat_template`) dengan *system prompt* anti-halusinasi, lalu menjalankan `Qwen/Qwen2.5-1.5B-Instruct` (`max_length=2048`, `max_new_tokens=256`, `do_sample=False`, `repetition_penalty=1.1`) dan memotong token prompt agar hanya jawaban barunya yang didekode.
-6. **Tampilan Hasil (`render_dual_answers` & `render_sources`)**
-   - Jawaban kedua model ditampilkan berdampingan dalam 2 kolom (`st.columns(2)`) dan disimpan ke `st.session_state.chat_history`.
-   - Di bawahnya tersedia expander **"Lihat Sumber Referensi (Konteks Transformer)"** yang menampilkan kutipan asli beserta nilai **Jarak L2** masing-masing chunk.
+   - **`FlanT5LLM`** menjalankan `google/flan-t5-base` (`max_length=1024`, `max_new_tokens=256`, `min_new_tokens=15`, `num_beams=4`, `repetition_penalty=1.3`, `no_repeat_ngram_size=3`).
+   - **`QwenInstructLLM`** membungkus prompt ke format chat (`apply_chat_template`) dengan *system prompt* anti-halusinasi, menjalankan `Qwen/Qwen2.5-1.5B-Instruct` (`max_length=2048`, `max_new_tokens=256`, `do_sample=False`, `repetition_penalty=1.1`), dan memotong token prompt agar hanya jawaban barunya yang didekode.
+7. **Tampilan Hasil (`render_dual_answers` & `render_sources`)**
+   - Jawaban kedua model ditampilkan berdampingan dalam 2 kolom (`st.columns(2)`) beserta expander **"Lihat Sumber Referensi (Konteks Transformer)"** yang mencantumkan nama file sumber dan nilai **Jarak L2** masing-masing chunk.
 
 ---
 
@@ -92,16 +100,16 @@ run.bat
    ```
 3. Jalankan aplikasi Streamlit:
    ```powershell
-   streamlit run app.py
+   streamlit run app\app.py
    ```
-4. Buka browser ke alamat yang muncul (biasanya `http://localhost:8501`), unggah dokumen di sidebar kiri, klik **"Proses & Latih Pengetahuan AI"**, lalu ajukan pertanyaan.
+4. Buka browser ke alamat yang muncul (biasanya `http://localhost:8501`), unggah dokumen di sidebar kiri (otomatis tersimpan ke `data/` dan langsung di-*learn*), atau klik **"Learn File yang Belum Diproses"** untuk file yang sudah ada di `data/`.
 
 ### Menjalankan Skrip Pengujian Otomatis (Opsional)
 Untuk mereproduksi pengujian 30 pertanyaan (20 terkait dokumen + 10 di luar dokumen):
 ```powershell
-.\venv\Scripts\python.exe test_30_questions.py
+.\venv\Scripts\python.exe testing\test_30_questions.py
 ```
-*(Pastikan `PDF_PATH` di dalam `test_30_questions.py` mengarah ke lokasi file PDF yang ingin diuji.)*
+*(Skrip membaca `data\NIST.SP.800-82r3.pdf` dan menyimpan log hasil ke `testing\hasil_testing_30_pertanyaan.txt`.)*
 
 ---
 
@@ -132,7 +140,7 @@ Pada pengujian 30 pertanyaan terhadap dokumen 316 halaman (`1087 chunks`) dengan
 
 ### 2. Generator: `google/flan-t5-base` vs `Qwen/Qwen2.5-1.5B-Instruct`
 
-Hasil lengkap dapat dilihat di `hasil_testing_30_pertanyaan.txt`. Berikut ringkasan perbandingannya:
+Hasil lengkap dapat dilihat di `testing/hasil_testing_30_pertanyaan.txt`. Berikut ringkasan perbandingannya:
 
 | Aspek Evaluasi | `google/flan-t5-base` (250M) | `Qwen/Qwen2.5-1.5B-Instruct` (1.5B) |
 | :--- | :--- | :--- |
