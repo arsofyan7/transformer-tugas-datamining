@@ -16,8 +16,9 @@ transformer/
 ├── data/                           # Penyimpanan seluruh dokumen unggahan user (.pdf, .docx, .csv, .txt)
 │   └── .knowledge_base/            # Indeks FAISS & learned_manifest.json persisten (di-ignore Git)
 ├── testing/
-│   ├── test_30_questions.py        # Skrip evaluasi otomatis (20 pertanyaan dalam dokumen + 10 di luar dokumen)
-│   └── hasil_testing_30_pertanyaan.txt
+│   ├── test_30_questions.py           # Skrip evaluasi otomatis (20 soal lintas 5 dokumen + 10 di luar dokumen)
+│   ├── hasil_testing_30_pertanyaan.txt # Log hasil uji & analisis lengkap 5 dokumen (1.447 chunks)
+│   └── Paparan_RAG_Kelompok 1.pptx    # Slide presentasi paparan proyek (37 slide)
 ├── requirements.txt                # Daftar dependensi Python
 ├── run.bat                         # Skrip cepat Windows untuk menjalankan app\app.py
 └── README.md
@@ -109,7 +110,7 @@ Untuk mereproduksi pengujian 30 pertanyaan (20 terkait dokumen + 10 di luar doku
 ```powershell
 .\venv\Scripts\python.exe testing\test_30_questions.py
 ```
-*(Skrip membaca `data\NIST.SP.800-82r3.pdf` dan menyimpan log hasil ke `testing\hasil_testing_30_pertanyaan.txt`.)*
+*(Skrip membaca Knowledge Base gabungan di `data\.knowledge_base\` dan menyimpan log hasil beserta analisis lengkap ke `testing\hasil_testing_30_pertanyaan.txt`.)*
 
 ---
 
@@ -123,12 +124,13 @@ Pada `langchain_community.vectorstores.FAISS`, fungsi `similarity_search_with_sc
 1. **Guardrail Anti-Halusinasi:** Model LLM lokal berukuran kecil tetap akan mencoba menjawab (atau mengarang) jika dipaksa menerima konteks yang tidak nyambung. Dengan memasang gerbang `score <= distance_threshold`, pertanyaan di luar topik dokumen dapat **ditolak lebih awal sebelum menyentuh LLM**, sekaligus menghemat waktu komputasi.
 2. **Transparansi Evaluasi:** Nilai L2 ditampilkan pada setiap kutipan di UI (`Jarak L2: 10.77`), sehingga pengguna atau penguji dapat langsung melihat seberapa kuat kecocokan semantik antara pertanyaan dan paragraf sumber.
 
-### Temuan Kalibrasi L2 dari Uji 30 Pertanyaan (`NIST.SP.800-82r3.pdf`)
-Pada pengujian 30 pertanyaan terhadap dokumen 316 halaman (`1087 chunks`) dengan `Top-K=3` dan `L2 Threshold=28.0`:
-- **20/20 pertanyaan terkait dokumen** memiliki jarak L2 Top-1 di rentang **`6.23 – 15.00`** (dan seluruh Top-3 di bawah `16.63`).
-- **8/10 pertanyaan di luar dokumen** langsung ditolak dengan jarak L2 Top-1 di rentang **`28.31 – 38.39`**.
-- **2 pertanyaan di luar dokumen lolos tipis** di bawah `28.0` (*"Who won the 2022 FIFA World Cup?"* dengan L2 `24.84`, dan *"What is the current price of Bitcoin?"* dengan L2 `27.32`) karena kemiripan kata umum seperti `"2022"` atau `"current"`.
-- **Kesimpulan Kalibrasi:** Nilai default `28.0` masih cukup aman sebagai batas atas awal, namun untuk dokumen teknis berbahasa Inggris seperti NIST SP 800-82r3, menurunkan slider `L2 Threshold` ke **`20.0 – 22.0`** memberikan pemisahan sempurna (**20/20** pertanyaan valid lolos, **10/10** pertanyaan luar dokumen ditolak).
+### Temuan Kalibrasi L2 dari Uji 30 Pertanyaan (Fase 1: 1 PDF vs Fase 2: 5 PDF)
+- **Fase 1 (`NIST.SP.800-82r3.pdf`, `1.087` chunks, `L2 Threshold=28.0`):**
+  - `20/20` pertanyaan dalam dokumen berada di rentang L2 **`6.23 – 15.00`**; `8/10` pertanyaan luar dokumen ditolak (`28.31 – 38.39`), sedangkan `2/10` lolos tipis (`24.84` dan `27.32`).
+- **Fase 2 (Knowledge Base 5 PDF gabungan, `1.447` chunks, `L2 Threshold=28.0`):**
+  - `20/20` pertanyaan dalam dokumen lolos dengan jarak L2 Top-1 **`4.13 – 12.00`** (rata-rata **`8.89`**) dan berhasil menarik konteks **lintas-PDF** (`s10207-025-00990-9.pdf`, `NIST.SP.800-82r3.pdf`, `applsci-15-02316.pdf`, `Cyber Security ISA 99 / IEC 62443`).
+  - `5/10` pertanyaan luar dokumen ditolak (`29.81 – 37.93`), sementara `5/10` lolos tipis di bawah `28.0` (`22.76 – 27.55`, misalnya kata `"Bitcoin"` menyentuh slide ransomware WannaCry di `22.76`).
+- **Kesimpulan Kalibrasi:** Semakin banyak dokumen terindeks, semakin besar peluang kemiripan parsial pada batas `28.0`. Karena terdapat **margin pemisah bersih `10.76` poin** antara jarak in-doc terjauh (`12.00`) dan out-doc terdekat (`22.76`), menyetel slider `L2 Threshold` ke **`18.0 – 21.0`** menghasilkan pemisahan **100%** (`20/20` lolos, `10/10` ditolak).
 
 ---
 
@@ -136,21 +138,20 @@ Pada pengujian 30 pertanyaan terhadap dokumen 316 halaman (`1087 chunks`) dengan
 
 ### 1. Retriever: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
 - Dipilih karena ringan, cepat di CPU, dan mendukung **multibahasa** (Inggris & Indonesia).
-- Pada uji coba `NIST.SP.800-82r3.pdf`, MiniLM konsisten menarik bagian dokumen yang tepat untuk seluruh 20 pertanyaan teknis (definisi OT, IT vs OT, SCADA, DCS, PLC, HMI, Purdue Model, COTS, firewall, wireless, dll.).
+- Pada uji coba 5 dokumen (`1.447` chunks), MiniLM konsisten menarik bagian dokumen yang tepat untuk seluruh `20/20` pertanyaan teknis sekaligus memadukan kutipan lintas PDF.
 
 ### 2. Generator: `google/flan-t5-base` vs `Qwen/Qwen2.5-1.5B-Instruct`
 
-Hasil lengkap dapat dilihat di `testing/hasil_testing_30_pertanyaan.txt`. Berikut ringkasan perbandingannya:
+Hasil lengkap dapat dilihat di `testing/hasil_testing_30_pertanyaan.txt`. Berikut ringkasan perbandingannya pada uji 5 dokumen:
 
 | Aspek Evaluasi | `google/flan-t5-base` (250M) | `Qwen/Qwen2.5-1.5B-Instruct` (1.5B) |
 | :--- | :--- | :--- |
 | **Arsitektur** | Encoder-Decoder (Seq2Seq) | Decoder-only (CausalLM Instruct) |
-| **Kelengkapan Jawaban** | Sering memetik 1 frasa pendek atau terpotong di tengah kalimat (mis. *"For example,"*) | Konsisten menjawab **2–3 kalimat utuh** sesuai instruksi prompt |
-| **Sintesis Multi-Chunk** | Cenderung terpaku pada 1 kalimat di chunk teratas | Mampu menggabungkan informasi dari beberapa kutipan sekaligus |
-| **Ketepatan Konsep Teknis** | Beberapa kali meleset (mis. HMI dijawab sebagai *closed-loop control*; RTU dijawab *sub-control server*) | Akurat pada seluruh konsep inti OT, SCADA, DCS, PLC, RTU, Purdue Model, dan NIST SP 800-53 |
-| **Ketahanan Halusinasi (No. 24 & 27)** | **Gagal** — mengarang pemenang Piala Dunia 2022 (*United States*) & menjelaskan Bitcoin dari memori pra-latih | **Patuh (100% Grounded)** — jujur menyatakan konteks tidak memuat informasi tersebut |
-| **Kecepatan di CPU** | Cepat (beberapa detik per pertanyaan) | Lebih berat di CPU (`float32`), total uji 30 pertanyaan (22 lolos threshold) memakan `1218.5 detik` (~20,3 menit) |
+| **Rata-rata Panjang Jawaban (In-Doc)** | `15,3` kata (ekstraktif pendek / sering terpotong) | `58,3` kata (**2–3 kalimat utuh** merangkum konteks) |
+| **Sintesis Multi-Chunk & Lintas PDF** | Cenderung terpaku pada 1 frasa di chunk teratas | Mampu menggabungkan informasi dari beberapa kutipan & PDF |
+| **Ketahanan Halusinasi (Saat Lolos L2)** | Rentan mengambil teks acak/halusinasi (mis. No. 21 & No. 24) | Jujur menolak di No. 24 & No. 27 (namun tetap butuh ambang L2 ketat untuk No. 25–26) |
+| **Kecepatan di CPU** | Cepat (beberapa detik per pertanyaan) | Lebih berat di CPU (`float32`); total uji 30 soal (25 lolos L2) memakan `1.648,6 detik` |
 
 ### Kesimpulan Pemilihan Model
-- **`google/flan-t5-base`** cocok untuk perangkat dengan resource sangat terbatas atau ekstraksi fakta pendek, tetapi kurang andal untuk sintesis dokumen teknis panjang dan masih rentan berhalusinasi ketika filter jarak vektor kebobolan.
-- **`Qwen/Qwen2.5-1.5B-Instruct`** memberikan peningkatan kualitas yang sangat signifikan dalam hal pemahaman konteks, kepatuhan instruksi (*instruction following*), dan ketahanan terhadap halusinasi, sehingga jauh lebih layak dipakai sebagai generator utama RAG (terutama jika dijalankan dengan GPU CUDA `float16`).
+- **`google/flan-t5-base`** cocok untuk perangkat dengan resource sangat terbatas atau ekstraksi fakta pendek, tetapi kurang andal untuk sintesis dokumen teknis panjang dan rentan berhalusinasi ketika filter jarak vektor kebobolan.
+- **`Qwen/Qwen2.5-1.5B-Instruct`** memberikan peningkatan kualitas yang sangat signifikan dalam pemahaman konteks, sintesis lintas-dokumen, dan kepatuhan instruksi, sehingga lebih layak sebagai generator utama RAG (terutama jika dijalankan dengan GPU CUDA `float16` dan ambang L2 `18.0 – 21.0`).

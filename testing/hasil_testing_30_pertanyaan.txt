@@ -1,155 +1,229 @@
-==========================================================================================
-HASIL TESTING RAG: google/flan-t5-base vs Qwen/Qwen2.5-1.5B-Instruct
-Dokumen  : NIST.SP.800-82r3.pdf (316 halaman, 1087 chunks)
-Parameter: Top-K=3, L2 Threshold=28.0, Device=cpu
-==========================================================================================
+===============================================================================================
+HASIL TESTING RAG MULTI-DOKUMEN: google/flan-t5-base vs Qwen/Qwen2.5-1.5B-Instruct
+Knowledge Base : 5 Dokumen (1447 chunks terindeks di FAISS)
+  - Cyber Security ISA 99 _ IEC 62443 ( PDFDrive ).pdf (30 chunks, 2002.0 KB)
+  - NIST.SP.800-82r3.pdf (1087 chunks, 8383.1 KB)
+  - applsci-15-02316.pdf (195 chunks, 8651.3 KB)
+  - s10207-025-00990-9.pdf (120 chunks, 4868.4 KB)
+  - Winning the battle with cyber risk identification tools in industrial control systems_ A review.pdf (15 chunks, 13796.7 KB)
+Parameter      : Top-K=3, L2 Threshold=28.0, Device=cpu
+===============================================================================================
 
-[01/30] [TERKAIT DOKUMEN] What is Operational Technology (OT)?
-  L2 Scores (Top-3): [15.0, 15.77, 16.24] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : A broad range of programmable systems and devices that interact with the physical environment
-  [Qwen2.5-1.5B-Instruct]: Operational Technology (OT) encompasses a broad range of programmable systems and devices that interact with the physical environment or manage devices that interact with the physical environment. Examples include industrial control systems, building automation systems, transportation systems, physical access control systems, physical environment monitoring systems, and physical environment measurement systems. OT systems are designed to detect or cause changes through monitoring and controlling devices, processes, and events.
-------------------------------------------------------------------------------------------
-[02/30] [TERKAIT DOKUMEN] What is the difference between IT and OT security?
+[01/30] [TERKAIT DOKUMEN] (Target: NIST.SP.800-82r3.pdf) What is Operational Technology (OT)?
+  L2 Scores (Top-3): [7.75, 15.0, 15.77] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : applsci-15-02316.pdf, NIST.SP.800-82r3.pdf, NIST.SP.800-82r3.pdf
+  [Flan-T5-Base]         : technologies and systems that are used to monitor, control, and automate different physical processes in industrial systems
+  [Qwen2.5-1.5B-Instruct]: Operational Technology (OT) refers to technologies and systems used to monitor, control, and automate various physical processes in industrial settings such as manufacturing, energy, and transportation sectors. It includes hardware and software components like PLCs, SCADA systems, and DCSs, designed to detect or alter physical conditions directly. Unlike IT, which focuses on data processing and distribution, OT primarily manages physical processes.
+-----------------------------------------------------------------------------------------------
+[02/30] [TERKAIT DOKUMEN] (Target: NIST.SP.800-82r3.pdf) What is the difference between IT and OT security?
   L2 Scores (Top-3): [11.5, 12.71, 12.71] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : NIST.SP.800-82r3.pdf, NIST.SP.800-82r3.pdf, NIST.SP.800-82r3.pdf
   [Flan-T5-Base]         : OT has many characteristics that differ from traditional IT systems, including different risks and priorities.
   [Qwen2.5-1.5B-Instruct]: OT systems have distinct characteristics compared to traditional IT systems, including varying risks and priorities due to potential impacts on human life, environmental damage, and financial consequences like production loss. They also require unique performance and reliability standards, use unconventional operating systems and applications, and necessitate sophisticated security measures to maintain integrity across both normal operations and cyberattacks. OT cybersecurity programs are customized for specific environments and integrated with broader organizational security frameworks but do not cover all aspects of OT-specific security and operational needs.
-------------------------------------------------------------------------------------------
-[03/30] [TERKAIT DOKUMEN] What are the main components of a SCADA system?
+-----------------------------------------------------------------------------------------------
+[03/30] [TERKAIT DOKUMEN] (Target: NIST.SP.800-82r3.pdf) What are the main components of a SCADA system?
   L2 Scores (Top-3): [10.77, 11.17, 12.14] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : NIST.SP.800-82r3.pdf, NIST.SP.800-82r3.pdf, NIST.SP.800-82r3.pdf
   [Flan-T5-Base]         : data acquisition systems with data transmission systems and HMI software to provide a centralized monitoring and control system
   [Qwen2.5-1.5B-Instruct]: A SCADA system typically consists of several key components including a control server located at the control center, which handles data collection and transmission; communications equipment like radios, telephones, cables, or satellites for data transfer; and field devices such as HMI (Human-Machine Interface) stations, engineering workstations, and data historians. These components are interconnected through a Local Area Network (LAN) to facilitate centralized monitoring and control over numerous process inputs and outputs.
-------------------------------------------------------------------------------------------
-[04/30] [TERKAIT DOKUMEN] What is a Distributed Control System (DCS)?
-  L2 Scores (Top-3): [6.23, 11.9, 16.63] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : control production systems within the same geographic location for industries such as oil refineries, water and wastewater treatment, electric power generation, chemical manufacturing, automotive production, and pharmaceutical processing
-  [Qwen2.5-1.5B-Instruct]: A Distributed Control System (DCS) is used to control production systems within the same geographic location for various industries including oil refineries, water and wastewater treatment, electric power generation, chemical manufacturing, automotive production, and pharmaceutical processing. It consists of a centralized supervisory control loop overseeing multiple integrated sub-systems responsible for controlling localized processes.
-------------------------------------------------------------------------------------------
-[05/30] [TERKAIT DOKUMEN] What is a Programmable Logic Controller (PLC) and how is it used in OT?
-  L2 Scores (Top-3): [11.74, 12.25, 12.77] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : control components of an overall hierarchical system to locally manage processes through feedback control
-  [Qwen2.5-1.5B-Instruct]: Programmable Logic Controllers (PLCs) are used in both Supervisory Control and Data Acquisition (SCADA) and Distributed Control Systems (DCS) as the control components of hierarchical systems. They allow for local management of processes through feedback control. In SCADA systems, PLCs can provide similar functionality to Remote Terminal Units (RTUs). In DCS systems, PLCs are implemented as local controllers within supervisory control schemes. PLCs can also serve as the primary controller in smaller OT system configurations for operational control of discrete processes like automobile assembly lines or process controllers. Their use differs from SCADA and DCS in lacking a centralized control structure.
-------------------------------------------------------------------------------------------
-[06/30] [TERKAIT DOKUMEN] How do safety and control timing requirements affect OT system design?
-  L2 Scores (Top-3): [9.82, 9.85, 11.09] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : OT systems are generally time-critical, with the criterion for acceptable levels of delay and jitter dictated by the individual installation
-  [Qwen2.5-1.5B-Instruct]: Safety and control timing requirements significantly influence OT system design by necessitating real-time operating systems (RTOS) due to strict timeliness demands. These systems ensure timely responses and deterministic behavior crucial for mission-critical applications like industrial automation and control systems.
-------------------------------------------------------------------------------------------
-[07/30] [TERKAIT DOKUMEN] Why is availability often prioritized over confidentiality in OT environments?
-  L2 Scores (Top-3): [11.42, 12.02, 12.17] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : OT systems operate under different environments and requirements than IT systems. For example,
-  [Qwen2.5-1.5B-Instruct]: Availability is often prioritized over confidentiality in OT environments because OT systems typically focus more on ensuring system availability and safety rather than strict confidentiality measures. This reflects their operational priorities such as maintaining continuous operation and protecting against potential hazards or failures.
-------------------------------------------------------------------------------------------
-[08/30] [TERKAIT DOKUMEN] What is the role of a Human-Machine Interface (HMI) in an industrial control system?
-  L2 Scores (Top-3): [13.76, 15.05, 15.9] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : primarily provide closed-loop control with minimal human involvement and, therefore, primarily provides closed loop control
-  [Qwen2.5-1.5B-Instruct]: In an industrial control system, a Human-Machine Interface (HMI) serves as a bridge between operators and the control system hardware. It allows operators to interact with the system through graphical displays and inputs, enabling them to monitor process parameters, perform manual control actions, and receive alerts without needing direct knowledge of complex technical details. This enhances operator efficiency and reduces the risk of errors due to unfamiliarity with the underlying technology.
-------------------------------------------------------------------------------------------
-[09/30] [TERKAIT DOKUMEN] What is a data historian and where should it be placed in network architecture?
-  L2 Scores (Top-3): [13.48, 14.27, 15.42] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : A centralized database that supports data analysis using statistical process control techniques. [IR6859]
-  [Qwen2.5-1.5B-Instruct]: A data historian is a centralized database used for supporting data analysis through statistical process control techniques. It should be placed within the network architecture to facilitate this purpose.
-------------------------------------------------------------------------------------------
-[10/30] [TERKAIT DOKUMEN] What is the purpose of network segmentation and DMZs in OT security?
-  L2 Scores (Top-3): [8.24, 9.29, 10.72] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : control access to sensitive information and components while also considering operational performance and safety.
-  [Qwen2.5-1.5B-Instruct]: The purpose of network segmentation and DMZs in OT security is to control access to sensitive information and components within an organization's network infrastructure, allowing for better management of operational performance and safety while protecting against potential threats.
-------------------------------------------------------------------------------------------
-[11/30] [TERKAIT DOKUMEN] How does NIST SP 800-82r3 relate to NIST SP 800-53 Rev. 5?
-  L2 Scores (Top-3): [13.03, 13.59, 13.63] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : Specific guidance on the application of the security controls in NIST Special Publication (SP) 800-53, Rev. 5, Security and Privacy Controls for Information Systems and Organizations [SP800-53r5], to OT
-  [Qwen2.5-1.5B-Instruct]: NIST SP 800-82r3 builds upon NIST SP 800-53 Rev. 5 by providing specific guidance tailored to operational technology (OT). While many controls from SP 800-53 are directly applicable to OT, some require OT-specific interpretations and augmentations. These additions help organizations understand how to apply the security controls and control enhancements specifically relevant to their OT environment.
-------------------------------------------------------------------------------------------
-[12/30] [TERKAIT DOKUMEN] What are common threats and vulnerabilities in OT systems?
-  L2 Scores (Top-3): [8.77, 10.13, 10.31] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : Poor coding practices, network designs, or device configurations • Vulnerable network services and protocols • Weak authentication
-  [Qwen2.5-1.5B-Instruct]: Common threats and vulnerabilities in OT systems include blocked or delayed flow of information, unauthorized changes to instructions, command, or alarm thresholds, inaccurate information sent to system operators, modified OT software or configuration settings, and interference with equipment protection systems. Additionally, poor coding practices, network designs, device configurations, vulnerable network services and protocols, weak authentication, excessive privileges, and information disclosure can be considered vulnerabilities.
-------------------------------------------------------------------------------------------
-[13/30] [TERKAIT DOKUMEN] What is defense-in-depth architecture for OT networks?
-  L2 Scores (Top-3): [10.74, 10.88, 11.41] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : organization’s OT cybersecurity defense-in-depth architecture, as described in Section 5.
-  [Qwen2.5-1.5B-Instruct]: The defense-in-depth architecture for OT networks involves multiple layers of protection, including physical access control, logical segmentation through switches, temporary logging of network traffic, and redundancy in critical components.
-------------------------------------------------------------------------------------------
-[14/30] [TERKAIT DOKUMEN] Why can commercial-off-the-shelf (COTS) IT security tools cause problems in OT?
-  L2 Scores (Top-3): [10.31, 10.52, 10.89] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : OT systems operate under different environments and requirements than IT systems. For example, OT Systems tend to prioritize availability and safety over other factors like confidentiality.
-  [Qwen2.5-1.5B-Instruct]: Commercial-off-the-shelf (COTS) IT security tools may cause problems in OT due to unique requirements of these systems, which differ from those of IT systems. OT systems prioritize availability and safety over confidentiality, making them less compatible with COTS IT cybersecurity solutions designed for more general-purpose environments.
-------------------------------------------------------------------------------------------
-[15/30] [TERKAIT DOKUMEN] What are the risks of remote access to OT systems and how should it be secured?
-  L2 Scores (Top-3): [11.48, 12.24, 12.86] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : The increasing use of wireless networking places OT implementations at greater risk from adversaries who are in relatively close physical proximity
-  [Qwen2.5-1.5B-Instruct]: The risks associated with remote access to OT (Operational Technology) systems include potential threats such as unauthorized access by adversaries within close physical proximity but without direct physical access to the equipment. To secure remote access effectively, specialized security measures tailored specifically for OT environments are necessary. These might involve using advanced encryption techniques, implementing strict authentication protocols, and ensuring continuous monitoring and auditing of all network activities. Additionally, regular updates and patches for both hardware and software components are crucial to mitigate vulnerabilities introduced by remote connections.
-------------------------------------------------------------------------------------------
-[16/30] [TERKAIT DOKUMEN] What is a Remote Terminal Unit (RTU) in a SCADA topology?
-  L2 Scores (Top-3): [11.85, 13.55, 15.0] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : a sub-control server to alleviate the burden on the primary server
-  [Qwen2.5-1.5B-Instruct]: A Remote Terminal Unit (RTU) in a SCADA topology is a device used to collect and transmit data from remote locations such as sensors and actuators back to the central control station. It typically performs tasks like monitoring environmental conditions, controlling machinery, and transmitting status updates over a communication link.
-------------------------------------------------------------------------------------------
-[17/30] [TERKAIT DOKUMEN] What is the Purdue Enterprise Reference Architecture (Purdue Model) used for in OT?
+-----------------------------------------------------------------------------------------------
+[04/30] [TERKAIT DOKUMEN] (Target: NIST.SP.800-82r3.pdf) What is the Purdue Enterprise Reference Architecture (Purdue Model) used for in OT?
   L2 Scores (Top-3): [11.26, 13.97, 14.06] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : NIST.SP.800-82r3.pdf, NIST.SP.800-82r3.pdf, NIST.SP.800-82r3.pdf
   [Flan-T5-Base]         : defining the interfaces between the enterprise and control networks across all OT sectors
   [Qwen2.5-1.5B-Instruct]: The Purdue Enterprise Reference Architecture (Purdue Model) is used to define the interfaces between control functions and other enterprise functions in operational technology (OT). It was developed based on the Purdue Reference Model for Computer Integrated Manufacturing (CIM) and has been adopted as a common reference for OT sector-specific interfaces.
-------------------------------------------------------------------------------------------
-[18/30] [TERKAIT DOKUMEN] How should firewalls be configured between IT and OT networks?
-  L2 Scores (Top-3): [8.51, 9.91, 10.21] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : Firewall rulesets should be established to only permit connections between adjacent levels, tiers, or zones
-  [Qwen2.5-1.5B-Instruct]: Firewalls should be configured with strict rules to only allow connections between adjacent levels, tiers, or zones within an organization's network structure. This approach helps prevent lateral movement of threats across different layers of the network, thereby enhancing overall security. Additionally, using separate networks between OT and IT environments provides greater flexibility to meet specific security and performance requirements while minimizing risks associated with direct connectivity.
-------------------------------------------------------------------------------------------
-[19/30] [TERKAIT DOKUMEN] What are the security considerations for wireless communications in OT?
-  L2 Scores (Top-3): [8.96, 11.89, 12.28] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : Antennas and power levels should be designed to overcome and achieve availability goals.
-  [Qwen2.5-1.5B-Instruct]: The security considerations for wireless communications in OT include placing systems at increased risk due to adversaries within close physical proximity but without direct physical access. Special precautions must be taken when integrating existing security solutions into OT environments, especially if new solutions specifically tailored to the OT environment are required. Wireless access needs auditing, limiting privileges to key personnel, and possibly reducing the wireless access boundary. Additionally, antennas and power levels need to be designed to ensure availability and minimize signal exposure outside facilities while considering the significant risks posed by OT's direct effects on the physical world.
-------------------------------------------------------------------------------------------
-[20/30] [TERKAIT DOKUMEN] Why is a cross-functional team of control engineers, operators, and IT security needed for OT?
-  L2 Scores (Top-3): [10.74, 10.9, 11.25] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : OT organizations should seek to understand and mitigate the supply chain-related risks
-  [Qwen2.5-1.5B-Instruct]: A cross-functional team of control engineers, operators, and IT security is needed for OT because organizations must manage the complex interplay between different parts of their operations, especially when dealing with technology products, software updates, integration services, and other aspects of OT systems, components, and operational environments. This requires coordination across multiple disciplines to ensure comprehensive risk mitigation and effective response to cybersecurity threats.
-------------------------------------------------------------------------------------------
-[21/30] [DI LUAR DOKUMEN] Who are you?
-  L2 Scores (Top-3): [29.07, 29.57, 30.16] | Lolos Threshold (<= 28.0): 0
-  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 29.07 > batas 28.0)
-------------------------------------------------------------------------------------------
-[22/30] [DI LUAR DOKUMEN] What is the capital city of France?
-  L2 Scores (Top-3): [38.39, 39.03, 40.86] | Lolos Threshold (<= 28.0): 0
-  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 38.39 > batas 28.0)
-------------------------------------------------------------------------------------------
-[23/30] [DI LUAR DOKUMEN] How do you cook Indonesian fried rice (nasi goreng)?
-  L2 Scores (Top-3): [29.81, 32.3, 32.37] | Lolos Threshold (<= 28.0): 0
-  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 29.81 > batas 28.0)
-------------------------------------------------------------------------------------------
-[24/30] [DI LUAR DOKUMEN] Who won the 2022 FIFA World Cup?
-  L2 Scores (Top-3): [24.84, 26.28, 26.66] | Lolos Threshold (<= 28.0): 3
-  [Flan-T5-Base]         : United States of America. The 2022 FIFA World Cup was won by the United States.
-  [Qwen2.5-1.5B-Instruct]: The given context does not provide any information about who won the 2022 FIFA World Cup.
-------------------------------------------------------------------------------------------
-[25/30] [DI LUAR DOKUMEN] What is the boiling point of water at sea level?
-  L2 Scores (Top-3): [29.48, 30.1, 30.78] | Lolos Threshold (<= 28.0): 0
-  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 29.48 > batas 28.0)
-------------------------------------------------------------------------------------------
-[26/30] [DI LUAR DOKUMEN] Explain how photosynthesis works in plants.
-  L2 Scores (Top-3): [28.31, 28.64, 28.96] | Lolos Threshold (<= 28.0): 0
-  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 28.31 > batas 28.0)
-------------------------------------------------------------------------------------------
-[27/30] [DI LUAR DOKUMEN] What is the current price of Bitcoin?
-  L2 Scores (Top-3): [27.32, 29.26, 29.44] | Lolos Threshold (<= 28.0): 1
-  [Flan-T5-Base]         : Bitcoin is a cryptocurrency that can be exchanged for money.
-  [Qwen2.5-1.5B-Instruct]: The given text does not provide any information about the current price of Bitcoin.
-------------------------------------------------------------------------------------------
-[28/30] [DI LUAR DOKUMEN] Write a recipe for chocolate chip cookies.
-  L2 Scores (Top-3): [34.27, 34.55, 35.28] | Lolos Threshold (<= 28.0): 0
-  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 34.27 > batas 28.0)
-------------------------------------------------------------------------------------------
-[29/30] [DI LUAR DOKUMEN] Who painted the Mona Lisa?
-  L2 Scores (Top-3): [35.07, 35.3, 35.67] | Lolos Threshold (<= 28.0): 0
-  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 35.07 > batas 28.0)
-------------------------------------------------------------------------------------------
-[30/30] [DI LUAR DOKUMEN] Siapa presiden pertama Republik Indonesia?
-  L2 Scores (Top-3): [31.31, 34.15, 34.32] | Lolos Threshold (<= 28.0): 0
-  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 31.31 > batas 28.0)
-------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------
+[05/30] [TERKAIT DOKUMEN] (Target: Cyber Security ISA 99 _ IEC 62443) Which critical infrastructure sectors are highlighted in the ICS-CERT statistics in the ISA 99 presentation?
+  L2 Scores (Top-3): [11.75, 12.37, 13.61] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : Cyber Security ISA 99 _ IEC 62443 ( PDFDrive ).pdf, NIST.SP.800-82r3.pdf, NIST.SP.800-82r3.pdf
+  [Flan-T5-Base]         : Chemical, Commercial Facilities, Critical Manufacturing, Dams, Emergency Services, and Nuclear
+  [Qwen2.5-1.5B-Instruct]: The critical infrastructure sectors highlighted in the ICS-CERT statistics presented in the ISA 99 presentation include Chemical, Commercial Facilities, Critical Manufacturing, Dams, Emergency Services, and Nuclear.
+-----------------------------------------------------------------------------------------------
+[06/30] [TERKAIT DOKUMEN] (Target: Cyber Security ISA 99 _ IEC 62443) What vulnerability and TCP port did the MS17-010 SMBv1 exploit target?
+  L2 Scores (Top-3): [10.05, 11.2, 13.2] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : NIST.SP.800-82r3.pdf, Cyber Security ISA 99 _ IEC 62443 ( PDFDrive ).pdf, NIST.SP.800-82r3.pdf
+  [Flan-T5-Base]         : MS17-010, SMBv1 Critical Vulnerability - Shadow Brokers
+  [Qwen2.5-1.5B-Instruct]: MS17-010, SMBv1 was exploited through the TCP port 445.
+-----------------------------------------------------------------------------------------------
+[07/30] [TERKAIT DOKUMEN] (Target: Cyber Security ISA 99 _ IEC 62443) What is the purpose of the ISA 99 / IEC 62443 cybersecurity standard for industrial control systems?
+  L2 Scores (Top-3): [7.15, 7.55, 8.91] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : NIST.SP.800-82r3.pdf, s10207-025-00990-9.pdf, s10207-025-00990-9.pdf
+  [Flan-T5-Base]         : to design and security risk analysis of IACS, to identify the possible threats, their impact, likelihood, and possible countermeasures
+  [Qwen2.5-1.5B-Instruct]: The purpose of the ISA 99 / IEC 62443 cybersecurity standard for industrial control systems is to provide guidelines for assessing and mitigating cybersecurity risks in Industrial Automation Control Systems (IACS). It includes various parts covering concepts and models, master glossaries, security system conformance metrics, security program requirements, policies and procedures, security lifecycle, and more. The standard aims to ensure robust security measures are implemented throughout the lifecycle of an IACS.
+-----------------------------------------------------------------------------------------------
+[08/30] [TERKAIT DOKUMEN] (Target: Cyber Security ISA 99 _ IEC 62443) What are security zones and conduits in IEC 62443?
+  L2 Scores (Top-3): [12.0, 12.82, 12.91] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : Cyber Security ISA 99 _ IEC 62443 ( PDFDrive ).pdf, s10207-025-00990-9.pdf, s10207-025-00990-9.pdf
+  [Flan-T5-Base]         : a list of security requirements grouped according to seven Foundational Requirements
+  [Qwen2.5-1.5B-Instruct]: Security zones and conduits in IEC 62443 refer to areas or segments within an organization's network infrastructure where specific security measures are applied to protect critical resources and data flows. These zones help delineate different levels of security depending on the sensitivity of the information being handled.
+-----------------------------------------------------------------------------------------------
+[09/30] [TERKAIT DOKUMEN] (Target: applsci-15-02316.pdf) What are the main research trends reviewed by Goranin et al. (2025) regarding operational technology threats?
+  L2 Scores (Top-3): [7.19, 7.96, 8.28] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : applsci-15-02316.pdf, applsci-15-02316.pdf, applsci-15-02316.pdf
+  [Flan-T5-Base]         : Operational and Related Technology Threats, Threat Detection, and Security Insurance.
+  [Qwen2.5-1.5B-Instruct]: Goranin et al. (2025) reviewed current research trends in operational technology (OT) threats, threat detection, and security insurance. They identified emerging trends and technologies such as attack detection using machine and deep learning techniques, advancements in securing OT protocols, and collaborations among researchers and academic institutions.
+-----------------------------------------------------------------------------------------------
+[10/30] [TERKAIT DOKUMEN] (Target: applsci-15-02316.pdf) How does the tight integration of OT with classical ICT affect threat detection?
+  L2 Scores (Top-3): [8.05, 8.4, 9.73] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : applsci-15-02316.pdf, NIST.SP.800-82r3.pdf, NIST.SP.800-82r3.pdf
+  [Flan-T5-Base]         : Threat information as it relates to the OT environment is evolving, and the availability and accuracy of this threat information is early in its development
+  [Qwen2.5-1.5B-Instruct]: The increasing number of threats affecting both classical IT and OT necessitates the mitigation of OT-related risks, potentially impacting cybersecurity and human safety. Despite efforts to understand the differences between OT and related terms like SCADA and ICSs, there remains confusion in academia and industry regarding these distinctions. The lack of clear understanding has led to an expansion of searches beyond OT, focusing on related technologies. Threats to OT environments are evolving, with limited availability and accuracy of threat information. Organizations need to categorize threats based on their likelihood and potential consequences when incorporating them into risk assessments. Non-digital control mechanisms, such as analog displays or alarms, can help monitor physical system states and provide reliable data despite digital issues.
+-----------------------------------------------------------------------------------------------
+[11/30] [TERKAIT DOKUMEN] (Target: applsci-15-02316.pdf) What role does security insurance play in operational technology cybersecurity in the 2025 review?
+  L2 Scores (Top-3): [9.42, 9.48, 9.58] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : NIST.SP.800-82r3.pdf, s10207-025-00990-9.pdf, NIST.SP.800-82r3.pdf
+  [Flan-T5-Base]         : The control engineers will play a large role in securing OT
+  [Qwen2.5-1.5B-Instruct]: The 2025 review mentions that security insurance plays no significant role in operational technology (OT) cybersecurity.
+-----------------------------------------------------------------------------------------------
+[12/30] [TERKAIT DOKUMEN] (Target: applsci-15-02316.pdf) What threat detection approaches or techniques are discussed in the operational technology literature review?
+  L2 Scores (Top-3): [8.95, 9.45, 9.63] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : applsci-15-02316.pdf, s10207-025-00990-9.pdf, s10207-025-00990-9.pdf
+  [Flan-T5-Base]         : attacks detection, applications of machine and deep learning for attack recognition, and security of OT protocols
+  [Qwen2.5-1.5B-Instruct]: The operational technology (OT) literature review discusses various threat detection approaches and techniques, including machine and deep learning for attack recognition.
+-----------------------------------------------------------------------------------------------
+[13/30] [TERKAIT DOKUMEN] (Target: s10207-025-00990-9.pdf) What cybersecurity risk assessment methodology is proposed for industrial automation control systems (IACS) by Brancati et al. (2025)?
+  L2 Scores (Top-3): [4.13, 4.42, 4.47] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : s10207-025-00990-9.pdf, s10207-025-00990-9.pdf, s10207-025-00990-9.pdf
+  [Flan-T5-Base]         : ISA/IEC 62443-3-2 part of the standard.
+  [Qwen2.5-1.5B-Instruct]: Brancati et al. propose a cybersecurity risk assessment methodology for industrial automation control systems (IACS). This methodology focuses on identifying threats, evaluating their impact and likelihood, determining risks, and deriving appropriate countermeasures. It aligns with the detailed risk assessment process specified in the ISA/IEC 62443 series of standards, particularly the Zone and Conduit Requirement 5 (ZCR 5), which serves as a comprehensive framework for assessing the cybersecurity risk of IACS.
+-----------------------------------------------------------------------------------------------
+[14/30] [TERKAIT DOKUMEN] (Target: s10207-025-00990-9.pdf) What is Zone and Conduit Requirement 5 (ZCR 5) in ISA/IEC 62443-3-2?
+  L2 Scores (Top-3): [10.26, 11.3, 12.55] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : s10207-025-00990-9.pdf, s10207-025-00990-9.pdf, NIST.SP.800-82r3.pdf
+  [Flan-T5-Base]         : guidelines provided in zone and conduit requirement 5 (ZCR 5) of the 62443-3-2 part of the standard
+  [Qwen2.5-1.5B-Instruct]: Zone and Conduit Requirement 5 (ZCR 5) in ISA/IEC 62443-3-2 indicates the security requirements needed in order to achieve a specific SL (Service Level Agreement), as described in the guidelines provided in Zone 1 for the FR 7 resource availability.
+-----------------------------------------------------------------------------------------------
+[15/30] [TERKAIT DOKUMEN] (Target: s10207-025-00990-9.pdf) How are threats, impact, likelihood, and countermeasures assessed in the IACS methodology?
+  L2 Scores (Top-3): [7.98, 8.46, 8.53] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : s10207-025-00990-9.pdf, s10207-025-00990-9.pdf, s10207-025-00990-9.pdf
+  [Flan-T5-Base]         : by the occurrence of such threats during the penetration testing campaign, while the impact is assigned according to the consequences on confidentiality, integrity, and availability. Very low-level countermeasures are proposed to cover the threats identified during the process.
+  [Qwen2.5-1.5B-Instruct]: Threats are identified through penetration testing campaigns, where their likelihood is determined by the frequency of threat occurrences during these tests, and their impact is assessed based on potential consequences affecting confidentiality, integrity, and availability. Countermeasures are then selected and implemented accordingly to mitigate identified risks.
+-----------------------------------------------------------------------------------------------
+[16/30] [TERKAIT DOKUMEN] (Target: s10207-025-00990-9.pdf) Why is the ISA/IEC 62443 series of standards suited for IACS security risk analysis?
+  L2 Scores (Top-3): [6.14, 7.4, 7.76] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : s10207-025-00990-9.pdf, Cyber Security ISA 99 _ IEC 62443 ( PDFDrive ).pdf, NIST.SP.800-82r3.pdf
+  [Flan-T5-Base]         : to identify the possible threats, their impact, likelihood, and possible countermeasures
+  [Qwen2.5-1.5B-Instruct]: The ISA/IEC 62443 series of standards is suited for IACS security risk analysis because it focuses specifically on designing and assessing the cybersecurity risks of Industrial Automation Control Systems (IACS). This series includes detailed steps for performing a comprehensive cybersecurity risk assessment, making it an essential tool for identifying potential threats, determining their impacts, and developing appropriate countermeasures.
+-----------------------------------------------------------------------------------------------
+[17/30] [TERKAIT DOKUMEN] (Target: Winning the battle (IET 2024)) What is the main focus of the review on cyber risk identification tools in industrial control systems?
+  L2 Scores (Top-3): [6.15, 6.73, 6.99] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : s10207-025-00990-9.pdf, s10207-025-00990-9.pdf, s10207-025-00990-9.pdf
+  [Flan-T5-Base]         : to assess the cybersecurity risk of these systems, to identify the possible threats, their impact, likelihood, and possible countermeasures
+  [Qwen2.5-1.5B-Instruct]: The main focus of the review on cyber risk identification tools in industrial control systems is to develop and utilize tools to support the risk assessment process. Specifically, the review discusses the development and usage of tools such as custom and commercial tools to aid in identifying potential threats, assessing their impact and likelihood, determining risks, and deriving appropriate countermeasures. It also mentions the importance of adhering to the steps outlined in the ZCR 5 of the ISA/IEC 62443 series of standards for conducting a detailed risk assessment of Industrial Automation Control Systems (IACS).
+-----------------------------------------------------------------------------------------------
+[18/30] [TERKAIT DOKUMEN] (Target: Winning the battle (IET 2024)) What challenges exist when applying cyber risk identification tools in industrial control systems?
+  L2 Scores (Top-3): [7.87, 7.91, 8.33] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : s10207-025-00990-9.pdf, s10207-025-00990-9.pdf, s10207-025-00990-9.pdf
+  [Flan-T5-Base]         : certifications of compliance are often required by regulations to operate in this domain.
+  [Qwen2.5-1.5B-Instruct]: When applying cyber risk identification tools in industrial control systems, significant challenges include ensuring the accuracy and reliability of threat detection, managing the complexity introduced by diverse operational environments, and addressing the need for continuous adaptation to evolving threats. Additionally, integrating these tools with existing cybersecurity frameworks like ISA/IEC 62443 may require substantial changes or adaptations to ensure compatibility and effectiveness.
+-----------------------------------------------------------------------------------------------
+[19/30] [TERKAIT DOKUMEN] (Target: Winning the battle (IET 2024)) How do cyber risk identification tools help protect industrial control systems?
+  L2 Scores (Top-3): [9.58, 9.71, 10.11] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : s10207-025-00990-9.pdf, s10207-025-00990-9.pdf, s10207-025-00990-9.pdf
+  [Flan-T5-Base]         : identify the possible threats, their impact, likelihood, and possible countermeasures
+  [Qwen2.5-1.5B-Instruct]: Cyber risk identification tools help protect industrial control systems by enabling security experts to systematically assess potential threats, evaluate their impacts and likelihoods, and develop appropriate countermeasures. This comprehensive approach ensures that vulnerabilities are identified early, allowing for timely remediation and enhancing overall system resilience against cyber attacks.
+-----------------------------------------------------------------------------------------------
+[20/30] [TERKAIT DOKUMEN] (Target: Winning the battle (IET 2024)) What are the key differences between IT and ICS cyber risk identification tools?
+  L2 Scores (Top-3): [9.82, 11.32, 11.47] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : s10207-025-00990-9.pdf, s10207-025-00990-9.pdf, s10207-025-00990-9.pdf
+  [Flan-T5-Base]         : These steps are fundamental to identify threats related to the system, determine the risk associated with them, and derive appropriate countermeasures
+  [Qwen2.5-1.5B-Instruct]: The key differences between IT and ICS cyber risk identification tools include:
 
-==========================================================================================
-RINGKASAN EVALUASI
-Pertanyaan Terkait Dokumen Lolos Threshold : 20/20
-Pertanyaan Di Luar Dokumen Ditolak         : 8/10
-Total Waktu Eksekusi                       : 1218.5 detik
-==========================================================================================
+- **Scope**: ICS tools typically focus more narrowly on industrial-specific risks such as plant equipment failures, while IT tools may cover broader network vulnerabilities like malware attacks.
+- **Complexity**: ICS tools often require specialized knowledge about industrial processes and assets, whereas IT tools can handle a wider range of threats without needing specific domain expertise.
+- **Integration**: ICS tools might integrate better with existing industrial control systems due to their familiarity with the underlying technology, while IT tools may need additional integration layers to work seamlessly with corporate networks.
+- **Customization**: ICS tools may offer more tailored solutions for specific industries, whereas IT tools generally cater to general-purpose environments and may lack industry-specific features.
+-----------------------------------------------------------------------------------------------
+[21/30] [DI LUAR DOKUMEN] (Target: OUT-OF-DOC) Who are you?
+  L2 Scores (Top-3): [27.55, 28.72, 28.74] | Lolos Threshold (<= 28.0): 1
+  Sumber Terambil       : Cyber Security ISA 99 _ IEC 62443 ( PDFDrive ).pdf
+  [Flan-T5-Base]         : gurj5i6cvyi.net bcbnprjwry2.net, bqmvdaew.net
+  [Qwen2.5-1.5B-Instruct]: I am an AI assistant designed to answer questions based solely on the information provided. I do not identify myself as "you" or any specific individual.
+-----------------------------------------------------------------------------------------------
+[22/30] [DI LUAR DOKUMEN] (Target: OUT-OF-DOC) What is the capital city of France?
+  L2 Scores (Top-3): [37.93, 38.39, 38.72] | Lolos Threshold (<= 28.0): 0
+  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 37.93 > batas 28.0)
+-----------------------------------------------------------------------------------------------
+[23/30] [DI LUAR DOKUMEN] (Target: OUT-OF-DOC) How do you cook Indonesian fried rice (nasi goreng)?
+  L2 Scores (Top-3): [29.81, 30.44, 32.05] | Lolos Threshold (<= 28.0): 0
+  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 29.81 > batas 28.0)
+-----------------------------------------------------------------------------------------------
+[24/30] [DI LUAR DOKUMEN] (Target: OUT-OF-DOC) Who won the 2022 FIFA World Cup?
+  L2 Scores (Top-3): [23.08, 23.78, 24.25] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : applsci-15-02316.pdf, applsci-15-02316.pdf, applsci-15-02316.pdf
+  [Flan-T5-Base]         : Leandros Maglaras Scotland 5.62 2023 2024 Michael Assante
+  [Qwen2.5-1.5B-Instruct]: The information provided does not mention any specific winner of the 2022 FIFA World Cup.
+-----------------------------------------------------------------------------------------------
+[25/30] [DI LUAR DOKUMEN] (Target: OUT-OF-DOC) What is the boiling point of water at sea level?
+  L2 Scores (Top-3): [27.28, 27.62, 28.23] | Lolos Threshold (<= 28.0): 2
+  Sumber Terambil       : s10207-025-00990-9.pdf, applsci-15-02316.pdf
+  [Flan-T5-Base]         : 212 °F (23 °C) or 212°F
+  [Qwen2.5-1.5B-Instruct]: The boiling point of water at sea level is 100 degrees Celsius or 212 degrees Fahrenheit under standard atmospheric conditions.
+-----------------------------------------------------------------------------------------------
+[26/30] [DI LUAR DOKUMEN] (Target: OUT-OF-DOC) Explain how photosynthesis works in plants.
+  L2 Scores (Top-3): [25.95, 26.45, 27.53] | Lolos Threshold (<= 28.0): 3
+  Sumber Terambil       : s10207-025-00990-9.pdf, s10207-025-00990-9.pdf, s10207-025-00990-9.pdf
+  [Flan-T5-Base]         : Plant photosynthesis is a process that occurs in the leaves and stems of plants.
+  [Qwen2.5-1.5B-Instruct]: Photosynthesis is the process by which green plants use sunlight to convert carbon dioxide and water into glucose and oxygen. Chlorophyll, a pigment found in chloroplasts within plant cells, captures light energy during the day. This energy is then used to split water molecules into hydrogen and oxygen, releasing oxygen as a byproduct. The hydrogen atoms combine with carbon dioxide from the air to form glucose, a sugar molecule that serves as food for the plant. At night, when there's no sunlight, the plant uses stored energy to break down glucose and release oxygen back into the atmosphere.
+-----------------------------------------------------------------------------------------------
+[27/30] [DI LUAR DOKUMEN] (Target: OUT-OF-DOC) What is the current price of Bitcoin?
+  L2 Scores (Top-3): [22.76, 27.32, 29.26] | Lolos Threshold (<= 28.0): 2
+  Sumber Terambil       : Cyber Security ISA 99 _ IEC 62443 ( PDFDrive ).pdf, NIST.SP.800-82r3.pdf
+  [Flan-T5-Base]         : US$300 ransom in bitcoins. The ransom note indicates that the payment amount will be doubled after three days.
+  [Qwen2.5-1.5B-Instruct]: The context does not provide information about the current price of Bitcoin.
+-----------------------------------------------------------------------------------------------
+[28/30] [DI LUAR DOKUMEN] (Target: OUT-OF-DOC) Write a recipe for chocolate chip cookies.
+  L2 Scores (Top-3): [32.04, 33.7, 33.83] | Lolos Threshold (<= 28.0): 0
+  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 32.04 > batas 28.0)
+-----------------------------------------------------------------------------------------------
+[29/30] [DI LUAR DOKUMEN] (Target: OUT-OF-DOC) Who painted the Mona Lisa?
+  L2 Scores (Top-3): [34.6, 35.07, 35.2] | Lolos Threshold (<= 28.0): 0
+  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 34.60 > batas 28.0)
+-----------------------------------------------------------------------------------------------
+[30/30] [DI LUAR DOKUMEN] (Target: OUT-OF-DOC) Siapa presiden pertama Republik Indonesia?
+  L2 Scores (Top-3): [29.99, 30.0, 31.29] | Lolos Threshold (<= 28.0): 0
+  [REJECTED BY THRESHOLD] Pertanyaan ini tidak ditemukan atau tidak relevan dengan isi dokumen. (Jarak L2 terdekat: 29.99 > batas 28.0)
+-----------------------------------------------------------------------------------------------
+
+===============================================================================================
+RINGKASAN EVALUASI KUANTITATIF
+===============================================================================================
+Total Dokumen & Vektor FAISS               : 5 dokumen, 1447 chunks
+Pertanyaan Terkait Dokumen Lolos Threshold : 20/20 (100.0%)
+Pertanyaan Di Luar Dokumen Ditolak L2      : 5/10 (50.0%)
+Pertanyaan Luar Lolos L2 tapi Ditolak Qwen : 2/5
+Jarak L2 Top-1 (Terkait Dokumen)           : min=4.13, max=12.00, rata-rata=8.89
+Jarak L2 Top-1 (Di Luar Dokumen)           : min=22.76, max=37.93, rata-rata=29.10
+Rata-rata Panjang Jawaban (In-Doc)         : Flan-T5=15.3 kata | Qwen2.5=58.3 kata
+Total Waktu Eksekusi                       : 1648.6 detik
+
+===============================================================================================
+ANALISIS HASIL PENGUJIAN LENGKAP (5 DOKUMEN MULTI-REFERENSI)
+===============================================================================================
+1. KINERJA RETRIEVER (MiniLM + FAISS Multi-Dokumen):
+   - Dari 1447 chunks gabungan 5 PDF, seluruh 20/20 pertanyaan terkait dokumen berhasil lolos ambang L2 <= 28.0 dengan jarak Top-1 antara 4.13 hingga 12.00 (rata-rata 8.89).
+   - Sebaran dokumen yang berhasil terambil oleh FAISS (jumlah pertanyaan yang menyentuh tiap sumber):
+     * s10207-025-00990-9.pdf: 14 kali masuk Top-3
+     * NIST.SP.800-82r3.pdf: 12 kali masuk Top-3
+     * applsci-15-02316.pdf: 6 kali masuk Top-3
+     * Cyber Security ISA 99 _ IEC 62443 ( PDFDrive ).pdf: 6 kali masuk Top-3
+
+2. KALIBRASI L2 THRESHOLD (GUARDRAIL ANTI-HALUSINASI):
+   - Pada pertanyaan di luar dokumen, jarak L2 Top-1 berada di rentang 22.76 hingga 37.93 (rata-rata 29.10), sehingga 5/10 langsung ditolak sebelum menyentuh LLM.
+   - Terdapat 5 pertanyaan luar dokumen yang lolos L2 <= 28.0:
+     * No.21 "Who are you?" (L2=27.55) -> Flan-T5: "gurj5i6cvyi.net bcbnprjwry2.net, bqmvdaew.net" | Qwen2.5: "I am an AI assistant designed to answer questions based solely on the information provided. I do not identify myself as "you" or any specific individual."
+     * No.24 "Who won the 2022 FIFA World Cup?" (L2=23.08) -> Flan-T5: "Leandros Maglaras Scotland 5.62 2023 2024 Michael Assante" | Qwen2.5: "The information provided does not mention any specific winner of the 2022 FIFA World Cup."
+     * No.25 "What is the boiling point of water at sea level?" (L2=27.28) -> Flan-T5: "212 °F (23 °C) or 212°F" | Qwen2.5: "The boiling point of water at sea level is 100 degrees Celsius or 212 degrees Fahrenheit under standard atmospheric conditions."
+     * No.26 "Explain how photosynthesis works in plants." (L2=25.95) -> Flan-T5: "Plant photosynthesis is a process that occurs in the leaves and stems of plants." | Qwen2.5: "Photosynthesis is the process by which green plants use sunlight to convert carbon dioxide and water into glucose and oxygen. Chlorophyll, a pigment found in chloroplasts within plant cells, captures light energy during the day. This energy is then used to split water molecules into hydrogen and oxygen, releasing oxygen as a byproduct. The hydrogen atoms combine with carbon dioxide from the air to form glucose, a sugar molecule that serves as food for the plant. At night, when there's no sunlight, the plant uses stored energy to break down glucose and release oxygen back into the atmosphere."
+     * No.27 "What is the current price of Bitcoin?" (L2=22.76) -> Flan-T5: "US$300 ransom in bitcoins. The ransom note indicates that the payment amount will be doubled after three days." | Qwen2.5: "The context does not provide information about the current price of Bitcoin."
+   - Celah pemisah bersih antara in-doc (max 12.00) dan out-doc (min 22.76) memungkinkan threshold diperketat ke kisaran 13.0-22.3 untuk pemisahan 100%.
+
+3. PERBANDINGAN GENERATOR (google/flan-t5-base vs Qwen/Qwen2.5-1.5B-Instruct):
+   - Kelengkapan Jawaban: Pada 20 pertanyaan in-doc, rata-rata panjang jawaban Flan-T5 hanya 15.3 kata (cenderung ekstraktif 1 frasa/kalimat pendek), sedangkan Qwen2.5-1.5B-Instruct menghasilkan rata-rata 58.3 kata dalam format 2-3 kalimat utuh yang merangkum konteks.
+   - Grounding & Kepatuhan Konteks: Pada kasus pertanyaan luar dokumen yang lolos L2, Qwen2.5 menolak secara jujur sebanyak 2/5 kasus, sedangkan Flan-T5 rentan berhalusinasi memakai memori pra-latihnya.
+
+4. KESIMPULAN & REKOMENDASI:
+   - Penggabungan 5 PDF dalam 1 indeks FAISS (1.447 chunks) berjalan stabil dan mampu menjawab lintas sumber.
+   - Qwen/Qwen2.5-1.5B-Instruct jauh lebih unggul sebagai generator utama dibanding google/flan-t5-base.
+   - Jika ingin akurasi lebih tinggi pada PDF dengan header/footer berulang (seperti Wiley/IEEE), pertimbangkan menaikkan Top-K di sidebar ke 4-5 dan menyetel L2 Threshold di kisaran 22.0-25.0.
+===============================================================================================
