@@ -110,7 +110,7 @@ Untuk mereproduksi pengujian 30 pertanyaan (20 terkait dokumen + 10 di luar doku
 ```powershell
 .\venv\Scripts\python.exe testing\test_30_questions.py
 ```
-*(Skrip membaca Knowledge Base gabungan di `data\.knowledge_base\` dan menyimpan log hasil beserta analisis lengkap ke `testing\hasil_testing_30_pertanyaan.txt`.)*
+*(Skrip ini memuat Knowledge Base gabungan dari `data\.knowledge_base\` dan menyimpan log hasil beserta analisis lengkap ke `testing\hasil_testing_30_pertanyaan.txt`.)*
 
 ---
 
@@ -121,37 +121,37 @@ Pada `langchain_community.vectorstores.FAISS`, fungsi `similarity_search_with_sc
 - **Semakin besar nilai L2, semakin jauh topik pertanyaan dari isi dokumen.**
 
 ### Fungsi L2 Score Threshold dalam Sistem Ini
-1. **Guardrail Anti-Halusinasi:** Model LLM lokal berukuran kecil tetap akan mencoba menjawab (atau mengarang) jika dipaksa menerima konteks yang tidak nyambung. Dengan memasang gerbang `score <= distance_threshold`, pertanyaan di luar topik dokumen dapat **ditolak lebih awal sebelum menyentuh LLM**, sekaligus menghemat waktu komputasi.
-2. **Transparansi Evaluasi:** Nilai L2 ditampilkan pada setiap kutipan di UI (`Jarak L2: 10.77`), sehingga pengguna atau penguji dapat langsung melihat seberapa kuat kecocokan semantik antara pertanyaan dan paragraf sumber.
+1. **Guardrail Anti-Halusinasi:** Jika menerima potongan konteks yang tidak relevan, model LLM lokal berukuran kecil tetap berpotensi menghasilkan jawaban karangan. Melalui gerbang `score <= distance_threshold`, pertanyaan di luar topik dokumen dapat **ditolak sebelum diteruskan ke LLM**, sekaligus menghemat waktu komputasi.
+2. **Transparansi Evaluasi:** Nilai L2 ditampilkan pada setiap kutipan di UI (`Jarak L2: 10.77`), sehingga pengguna maupun penguji dapat langsung menilai kedekatan semantik antara pertanyaan dan paragraf sumber.
 
 ### Temuan Kalibrasi L2 dari Uji 30 Pertanyaan (Fase 1: 1 PDF vs Fase 2: 5 PDF)
 - **Fase 1 (`NIST.SP.800-82r3.pdf`, `1.087` chunks, `L2 Threshold=28.0`):**
-  - `20/20` pertanyaan dalam dokumen berada di rentang L2 **`6.23 – 15.00`**; `8/10` pertanyaan luar dokumen ditolak (`28.31 – 38.39`), sedangkan `2/10` lolos tipis (`24.84` dan `27.32`).
+  - `20/20` pertanyaan dalam dokumen berada di rentang L2 **`6.23` hingga `15.00`**; `8/10` pertanyaan luar dokumen ditolak (`28.31` sampai `38.39`), sedangkan `2/10` lolos tipis (`24.84` dan `27.32`).
 - **Fase 2 (Knowledge Base 5 PDF gabungan, `1.447` chunks, `L2 Threshold=28.0`):**
-  - `20/20` pertanyaan dalam dokumen lolos dengan jarak L2 Top-1 **`4.13 – 12.00`** (rata-rata **`8.89`**) dan berhasil menarik konteks **lintas-PDF** (`s10207-025-00990-9.pdf`, `NIST.SP.800-82r3.pdf`, `applsci-15-02316.pdf`, `Cyber Security ISA 99 / IEC 62443`).
-  - `5/10` pertanyaan luar dokumen ditolak (`29.81 – 37.93`), sementara `5/10` lolos tipis di bawah `28.0` (`22.76 – 27.55`, misalnya kata `"Bitcoin"` menyentuh slide ransomware WannaCry di `22.76`).
-- **Kesimpulan Kalibrasi:** Semakin banyak dokumen terindeks, semakin besar peluang kemiripan parsial pada batas `28.0`. Karena terdapat **margin pemisah bersih `10.76` poin** antara jarak in-doc terjauh (`12.00`) dan out-doc terdekat (`22.76`), menyetel slider `L2 Threshold` ke **`18.0 – 21.0`** menghasilkan pemisahan **100%** (`20/20` lolos, `10/10` ditolak).
+  - `20/20` pertanyaan dalam dokumen lolos dengan jarak L2 Top-1 **`4.13` hingga `12.00`** (rata-rata **`8.89`**) dan berhasil menghimpun konteks **lintas-PDF** (`s10207-025-00990-9.pdf`, `NIST.SP.800-82r3.pdf`, `applsci-15-02316.pdf`, `Cyber Security ISA 99 / IEC 62443`).
+  - `5/10` pertanyaan luar dokumen ditolak (`29.81` sampai `37.93`), sementara `5/10` lolos tipis di bawah `28.0` (`22.76` sampai `27.55`, misalnya kata `"Bitcoin"` menyentuh slide ransomware WannaCry pada jarak `22.76`).
+- **Kesimpulan Kalibrasi:** Bertambahnya jumlah dokumen di indeks memperbesar peluang kemiripan parsial pada batas `28.0`. Karena terdapat **margin pemisah bersih `10.76` poin** antara jarak in-doc terjauh (`12.00`) dan out-doc terdekat (`22.76`), menyetel slider `L2 Threshold` ke kisaran **`18.0` sampai `21.0`** menghasilkan pemisahan **100%** (`20/20` lolos, `10/10` ditolak).
 
 ---
 
 ## 🧠 Analisis Penggunaan Model
 
 ### 1. Retriever: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
-- Dipilih karena ringan, cepat di CPU, dan mendukung **multibahasa** (Inggris & Indonesia).
-- Pada uji coba 5 dokumen (`1.447` chunks), MiniLM konsisten menarik bagian dokumen yang tepat untuk seluruh `20/20` pertanyaan teknis sekaligus memadukan kutipan lintas PDF.
+- Dipilih karena ringan, cepat di CPU, dan mendukung **multibahasa** (Inggris dan Indonesia).
+- Pada uji coba 5 dokumen (`1.447` chunks), vektor MiniLM konsisten memetakan bagian dokumen yang tepat bagi seluruh `20/20` pertanyaan teknis sekaligus memadukan kutipan lintas PDF.
 
 ### 2. Generator: `google/flan-t5-base` vs `Qwen/Qwen2.5-1.5B-Instruct`
 
-Hasil lengkap dapat dilihat di `testing/hasil_testing_30_pertanyaan.txt`. Berikut ringkasan perbandingannya pada uji 5 dokumen:
+Rincian hasil tiap pertanyaan tersimpan pada `testing/hasil_testing_30_pertanyaan.txt`, dengan ringkasan perbandingan pada uji 5 dokumen sebagai berikut:
 
 | Aspek Evaluasi | `google/flan-t5-base` (250M) | `Qwen/Qwen2.5-1.5B-Instruct` (1.5B) |
 | :--- | :--- | :--- |
 | **Arsitektur** | Encoder-Decoder (Seq2Seq) | Decoder-only (CausalLM Instruct) |
-| **Rata-rata Panjang Jawaban (In-Doc)** | `15,3` kata (ekstraktif pendek / sering terpotong) | `58,3` kata (**2–3 kalimat utuh** merangkum konteks) |
+| **Rata-rata Panjang Jawaban (In-Doc)** | `15,3` kata (ekstraktif pendek / sering terpotong) | `58,3` kata (**2 sampai 3 kalimat utuh** merangkum konteks) |
 | **Sintesis Multi-Chunk & Lintas PDF** | Cenderung terpaku pada 1 frasa di chunk teratas | Mampu menggabungkan informasi dari beberapa kutipan & PDF |
-| **Ketahanan Halusinasi (Saat Lolos L2)** | Rentan mengambil teks acak/halusinasi (mis. No. 21 & No. 24) | Jujur menolak di No. 24 & No. 27 (namun tetap butuh ambang L2 ketat untuk No. 25–26) |
+| **Ketahanan Halusinasi (Saat Lolos L2)** | Rentan mengambil teks acak/halusinasi (mis. No. 21 & No. 24) | Menolak menjawab di luar konteks pada No. 24 dan No. 27 (meski tetap perlu ambang L2 ketat pada No. 25 dan No. 26) |
 | **Kecepatan di CPU** | Cepat (beberapa detik per pertanyaan) | Lebih berat di CPU (`float32`); total uji 30 soal (25 lolos L2) memakan `1.648,6 detik` |
 
 ### Kesimpulan Pemilihan Model
-- **`google/flan-t5-base`** cocok untuk perangkat dengan resource sangat terbatas atau ekstraksi fakta pendek, tetapi kurang andal untuk sintesis dokumen teknis panjang dan rentan berhalusinasi ketika filter jarak vektor kebobolan.
-- **`Qwen/Qwen2.5-1.5B-Instruct`** memberikan peningkatan kualitas yang sangat signifikan dalam pemahaman konteks, sintesis lintas-dokumen, dan kepatuhan instruksi, sehingga lebih layak sebagai generator utama RAG (terutama jika dijalankan dengan GPU CUDA `float16` dan ambang L2 `18.0 – 21.0`).
+- **`google/flan-t5-base`** sesuai untuk perangkat dengan sumber daya terbatas atau ekstraksi fakta pendek, tetapi kurang andal untuk sintesis dokumen teknis panjang dan rentan berhalusinasi saat filter jarak vektor kebobolan.
+- **`Qwen/Qwen2.5-1.5B-Instruct`** menghasilkan jawaban yang jauh lebih utuh dalam pemahaman konteks, sintesis lintas-dokumen, dan kepatuhan instruksi, sehingga lebih layak dijadikan generator utama RAG (terutama jika dijalankan memakai GPU CUDA `float16` dengan ambang L2 `18.0` sampai `21.0`).
