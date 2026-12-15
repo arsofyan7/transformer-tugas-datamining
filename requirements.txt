@@ -10,3 +10,5 @@ faiss-cpu
 pypdf
 docx2txt
 accelerate
+numpy
+pandas

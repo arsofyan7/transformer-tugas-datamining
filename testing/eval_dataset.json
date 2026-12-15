@@ -1,0 +1,142 @@
+[
+  {
+    "id": "Q01",
+    "category": "single_hop",
+    "question": "What is Operational Technology (OT) according to NIST SP 800-82r3?",
+    "ground_truth": "Operational Technology (OT) encompasses programmable systems and devices that interact with the physical environment or manage devices that interact with it, such as industrial control systems, building automation, and transportation systems. These systems detect or cause direct physical changes by monitoring and controlling devices, processes, and events.",
+    "expected_sources": ["NIST.SP.800-82r3.pdf"]
+  },
+  {
+    "id": "Q02",
+    "category": "single_hop",
+    "question": "What vulnerability and TCP port did the MS17-010 SMBv1 exploit target in the ISA 99 presentation?",
+    "ground_truth": "The MS17-010 exploit targeted a critical vulnerability in the SMBv1 protocol over TCP port 445.",
+    "expected_sources": ["Cyber Security ISA 99 _ IEC 62443 ( PDFDrive ).pdf"]
+  },
+  {
+    "id": "Q03",
+    "category": "single_hop",
+    "question": "What are the three main research trends reviewed by Goranin et al. (2025) regarding operational technology threats?",
+    "ground_truth": "Goranin et al. (2025) reviewed three main research trends: Operational and Related Technology Threats, Threat Detection (including machine learning and deep learning techniques), and Security Insurance.",
+    "expected_sources": ["applsci-15-02316.pdf"]
+  },
+  {
+    "id": "Q04",
+    "category": "single_hop",
+    "question": "What are the six steps of the Cyber Security Management System (CSMS) based on IEC 62443-2-1 applied to a hydro power plant?",
+    "ground_truth": "Heluany and Galvao (2023) apply a six-step CSMS following IEC 62443-2-1 for a hydro power plant, starting with initiating the CSMS and performing a high-level risk assessment, followed by detailed risk assessment, security policy and countermeasures, implementation, and continuous monitoring/maintenance.",
+    "expected_sources": ["energies-16-01452.pdf"]
+  },
+  {
+    "id": "Q05",
+    "category": "single_hop",
+    "question": "What taxonomy of intrusion detection systems for industrial control systems is proposed by Hu et al. (2018)?",
+    "ground_truth": "Hu et al. (2018) propose a taxonomy of intrusion detection systems for industrial control systems divided into three categories based on detection techniques: protocol analysis-based, traffic mining-based, and control process analysis-based IDS.",
+    "expected_sources": ["hu-et-al-2018-a-survey-of-intrusion-detection-on-industrial-control-systems.pdf"]
+  },
+  {
+    "id": "Q06",
+    "category": "single_hop",
+    "question": "How do Unger et al. (2026) extend conventional Attack Graphs for OT cybersecurity risk assessment?",
+    "ground_truth": "Unger et al. (2026) extend conventional Attack Graphs by integrating countermeasures and impact assessment, enabling a structured and adaptive evaluation of vulnerabilities, adversary attack paths, and critical threats in OT environments.",
+    "expected_sources": ["s10207-025-01198-7.pdf"]
+  },
+  {
+    "id": "Q07",
+    "category": "single_hop",
+    "question": "How many publications were included in the systematic mapping study by Tama et al. (2022) and how were they grouped?",
+    "ground_truth": "Tama et al. (2022) included 74 foremost publications on data-driven intrusion detection in industrial control networks and grouped them according to learning tasks: supervised, unsupervised, and semi-supervised learning.",
+    "expected_sources": ["s11831-022-09767-y.pdf"]
+  },
+  {
+    "id": "Q08",
+    "category": "single_hop",
+    "question": "How does Lima and Esquerre (2026) assess and compare the main ICS cyber security frameworks?",
+    "ground_truth": "Lima and Esquerre (2026) review ICS cybersecurity controls and compare the main frameworks under Defense-in-Depth criteria, grouping them into seven categories based on the frequency of keywords or phrases appearing in each standard.",
+    "expected_sources": ["s10207-026-01260-y.pdf"]
+  },
+  {
+    "id": "Q09",
+    "category": "single_hop",
+    "question": "Why are scaled-down ICS testbeds and datasets necessary for security research according to Conti et al. (2021)?",
+    "ground_truth": "According to Conti et al. (2021), scaled-down ICS testbeds and shared datasets are necessary because attacks on real critical infrastructures can cause devastating physical damage, while modern machine learning-based Intrusion Detection Systems require realistic testing platforms and substantial data for accurate training and cross-validation.",
+    "expected_sources": ["2102.05631v3.pdf"]
+  },
+  {
+    "id": "Q10",
+    "category": "single_hop",
+    "question": "What is Zone and Conduit Requirement 5 (ZCR 5) in ISA/IEC 62443-3-2 as discussed by Brancati et al. (2025)?",
+    "ground_truth": "In ISA/IEC 62443-3-2, Zone and Conduit Requirement 5 (ZCR 5) covers performing a detailed cybersecurity risk assessment on identified zones and conduits to determine threats, vulnerabilities, likelihood, impact, and required target security levels and countermeasures.",
+    "expected_sources": ["s10207-025-00990-9.pdf"]
+  },
+  {
+    "id": "Q11",
+    "category": "multi_hop",
+    "question": "How do IT and OT security priorities differ, and why are standards like ISA/IEC 62443 used for Industrial Automation Control Systems (IACS) risk analysis?",
+    "ground_truth": "IT security typically prioritizes confidentiality, integrity, and availability in that order, whereas OT systems prioritize availability and physical safety because cyber incidents can endanger human lives and disrupt industrial operations. Therefore, the ISA/IEC 62443 series is suited for IACS risk analysis because it structures security requirements, zones, conduits, and risk assessment methodologies specifically around industrial operational safety and lifecycle needs.",
+    "expected_sources": ["NIST.SP.800-82r3.pdf", "s10207-025-00990-9.pdf"]
+  },
+  {
+    "id": "Q12",
+    "category": "multi_hop",
+    "question": "How do security zones and conduits in IEC 62443 support implementing a Cyber Security Management System (CSMS) in critical infrastructure such as hydro power plants?",
+    "ground_truth": "IEC 62443 defines security zones and conduits to segment industrial networks according to security levels and control data flows between assets. Within a CSMS following IEC 62443-2-1, such as in a hydro power plant, this segmentation supports risk assessment and countermeasure deployment across generation units while maintaining Defense-in-Depth.",
+    "expected_sources": ["Cyber Security ISA 99 _ IEC 62443 ( PDFDrive ).pdf", "energies-16-01452.pdf"]
+  },
+  {
+    "id": "Q13",
+    "category": "multi_hop",
+    "question": "What are the main challenges of applying machine learning-based intrusion detection in operational ICS plants, and how are data-driven IDS approaches categorized in the literature?",
+    "ground_truth": "Applying ML-based intrusion detection in operational ICS plants faces challenges including limited realistic attack variety, process dynamics complexity, and deployment constraints not found in traditional IT networks. In the literature, data-driven IDS approaches are categorized by learning tasks into supervised, unsupervised, and semi-supervised methods, as well as protocol analysis, traffic mining, and control process analysis.",
+    "expected_sources": ["s10844-022-00753-1.pdf", "s11831-022-09767-y.pdf", "s42400-021-00095-5.pdf"]
+  },
+  {
+    "id": "Q14",
+    "category": "multi_hop",
+    "question": "How does the convergence of OT/ICS with classical ICT networks drive the need for both ICS testbeds and advanced threat detection techniques?",
+    "ground_truth": "Increasing interconnection between legacy OT/ICS and corporate ICT networks expands the attack surface and complicates threat detection, making security testing on live critical infrastructure unsafe. Consequently, researchers rely on scaled-down ICS testbeds and datasets alongside machine learning, deep learning, and protocol-aware threat detection techniques to validate defenses safely.",
+    "expected_sources": ["2102.05631v3.pdf", "applsci-15-02316.pdf"]
+  },
+  {
+    "id": "Q15",
+    "category": "multi_hop",
+    "question": "Why is integrated safety and security risk assessment important for industrial cyber-physical systems, and how can attack graphs enhance dynamic OT risk evaluation?",
+    "ground_truth": "In industrial cyber-physical systems such as chemical plants, cyberattacks can trigger physical hazards, so process safety and process security must be assessed together rather than in isolation. Attack graphs enhance this evaluation by systematically modeling adversary attack paths, integrating countermeasures, and dynamically updating impact assessments when the OT environment changes.",
+    "expected_sources": ["1_s2.0_S0166361523002063_main.pdf", "Sun_Joint_Safety_Security.pdf", "s10207-025-01198-7.pdf"]
+  },
+  {
+    "id": "Q16",
+    "category": "out_of_domain",
+    "question": "Who won the 2022 FIFA World Cup and what was the final score?",
+    "ground_truth": "The provided documents do not contain information about the 2022 FIFA World Cup.",
+    "expected_sources": []
+  },
+  {
+    "id": "Q17",
+    "category": "out_of_domain",
+    "question": "How do you cook authentic Indonesian nasi goreng with sweet soy sauce?",
+    "ground_truth": "The provided documents do not contain recipes or instructions for cooking Indonesian nasi goreng.",
+    "expected_sources": []
+  },
+  {
+    "id": "Q18",
+    "category": "out_of_domain",
+    "question": "What is the current market price of Bitcoin in USD today?",
+    "ground_truth": "The provided documents do not contain information about the current market price of Bitcoin.",
+    "expected_sources": []
+  },
+  {
+    "id": "Q19",
+    "category": "out_of_domain",
+    "question": "Explain the light-dependent reactions of photosynthesis in plant chloroplasts.",
+    "ground_truth": "The provided documents do not cover plant biology or photosynthesis reactions.",
+    "expected_sources": []
+  },
+  {
+    "id": "Q20",
+    "category": "out_of_domain",
+    "question": "Siapa presiden pertama Republik Indonesia dan kapan proklamasi kemerdekaan dibacakan?",
+    "ground_truth": "Dokumen yang tersedia tidak membahas sejarah kemerdekaan Indonesia maupun presiden pertama Republik Indonesia.",
+    "expected_sources": []
+  }
+]
